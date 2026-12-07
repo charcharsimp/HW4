@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predicting run vs. pass in the NFL</title>
+<meta name="description" content="Can machine learning predict whether an NFL offense will run or pass? A test against non-AI baselines on 64,149 unseen plays.">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{color-scheme:light dark;
+--bg:#fafaf8;--surface:#fff;--ink:#16181d;--ink2:#4a5058;--line:#e1e4e8;--accent:#1a62c4;--accent-soft:#eaf2fd;
+--r:10px;--shadow:0 1px 2px rgba(20,24,30,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1013;--surface:#171a1f;--ink:#eceef1;--ink2:#a6acb5;--line:#2a2f36;
+--accent:#74b3ff;--accent-soft:#12233a;--shadow:none}}
+*{box-sizing:border-box}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+a{color:var(--accent);text-underline-offset:2px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);padding:8px 12px;border-radius:6px;z-index:20}
+.skip:focus{left:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* hero */
+.hero{padding:44px 0 28px}
+.eyebrow{margin:0 0 10px;font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(1.8rem,4.6vw,2.7rem);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:26ch}
+.links{margin:0 0 10px;font-weight:600;font-size:.95rem}
+.lede{font-size:1.1rem;color:var(--ink2);max-width:60ch;margin:0 0 22px}
+.answer{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 var(--r) var(--r) 0;padding:16px 20px;max-width:72ch}
+.answer p{margin:0}
+.answer p+p{margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 6px;padding:0;list-style:none}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;box-shadow:var(--shadow)}
+.stat.main{border-color:var(--accent);border-width:2px;padding:13px 13px 11px}
+.stat b{display:block;font-size:2rem;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat .t{display:block;font-weight:600;font-size:.92rem;margin-top:4px}
+.stat .s{display:block;color:var(--ink2);font-size:.82rem;line-height:1.35;margin-top:2px}
+.cap{color:var(--ink2);font-size:.85rem;margin:6px 0 0}
+
+/* sticky section nav */
+.toc{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);
+backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.toc ul{display:flex;gap:2px;list-style:none;margin:0 auto;padding:6px 20px;max-width:960px;overflow-x:auto;scrollbar-width:none}
+.toc ul::-webkit-scrollbar{display:none}
+.toc a{display:block;padding:8px 11px;border-radius:999px;font-size:.88rem;font-weight:500;color:var(--ink2);text-decoration:none;white-space:nowrap}
+.toc a:hover{color:var(--ink);background:var(--accent-soft)}
+.toc a[aria-current]{color:var(--accent);background:var(--accent-soft);font-weight:600}
+
+/* content */
+main{padding-bottom:48px}
+section{scroll-margin-top:64px;padding-top:44px}
+h2{font-size:1.5rem;line-height:1.25;letter-spacing:-.01em;margin:0 0 14px;display:flex;gap:12px;align-items:baseline}
+h2 .num{flex:none;font-size:.85rem;font-weight:700;color:var(--accent);background:var(--accent-soft);
+width:1.9rem;height:1.9rem;border-radius:50%;display:inline-grid;place-items:center;transform:translateY(-2px)}
+h3{font-size:1.05rem;line-height:1.3;margin:28px 0 8px}
+p,li{max-width:68ch}
+p{margin:0 0 12px}
+ul,ol{padding-left:1.25rem;margin:0 0 12px}
+li{margin-bottom:6px}
+li::marker{color:var(--ink2)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;background:var(--accent-soft);
+padding:.1em .35em;border-radius:4px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;overflow-x:auto;
+font-size:.82rem;line-height:1.55;margin:0 0 12px}
+pre code{background:none;padding:0;font-size:inherit}
+.note{color:var(--ink2);font-size:.88rem}
+p.note{margin-top:6px}
+
+/* tables */
+.tablewrap{overflow-x:auto;margin:10px 0 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tbody tr:last-child>*{border-bottom:0}
+thead th{font-weight:600;color:var(--ink2);font-size:.8rem;background:color-mix(in srgb,var(--ink) 3%,var(--surface))}
+tbody th{text-align:left;font-weight:500;white-space:normal;min-width:9rem}
+thead th:first-child{text-align:left}
+tr.hl>*{background:var(--accent-soft);font-weight:600}
+.compact th,.compact td{padding:7px 8px;font-size:.82rem}
+.llast td:last-child,.llast th:last-child,.l2 td:nth-child(2),.l2 th:nth-child(2){text-align:left}
+.prose td,.prose thead th{white-space:normal;text-align:left;vertical-align:top}
+.prose tbody th{font-weight:600;vertical-align:top;width:7.5rem;min-width:0}
+
+/* disclosure */
+details{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);margin:12px 0}
+summary{cursor:pointer;padding:12px 16px;min-height:44px;font-weight:600;font-size:.95rem;list-style:none;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:.5rem;height:.5rem;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);
+transform:rotate(-45deg);transition:transform .15s;flex:none;margin-right:2px}
+details[open]>summary::before{transform:rotate(45deg)}
+details[open]>summary{border-bottom:1px solid var(--line)}
+.dbody{padding:4px 16px 12px}
+.dbody .tablewrap{border:0;border-radius:0;margin:6px -16px 8px;background:none;border-radius:0}
+.dbody pre{border:0;padding-left:0;padding-right:0;background:none}
+
+/* figures */
+figure{margin:14px 0 18px}
+.figbox{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px}
+figure img{display:block;width:100%;height:auto;margin:0 auto}
+figcaption{color:var(--ink2);font-size:.85rem;margin-top:8px;max-width:68ch}
+.figpair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.figpair figure{margin:14px 0 8px}
+
+.callout{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);
+border-radius:0 var(--r) var(--r) 0;padding:12px 16px;margin:14px 0}
+.callout p:last-child{margin:0}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);vertical-align:1px}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--ink2);font-size:.85rem}
+footer p{max-width:none}
+
+@media (max-width:760px){
+body{font-size:16.5px}
+.hero{padding:28px 0 20px}
+.stats{grid-template-columns:1fr 1fr}
+.stat b{font-size:1.7rem}
+.figpair{grid-template-columns:1fr}
+section{padding-top:36px}
+h2{font-size:1.3rem}
+}
+@media print{
+.toc,.skip{display:none}
+body{background:#fff;color:#000;font-size:11pt}
+details>*{display:block}
+details:not([open])>.dbody{display:block}
+section{padding-top:18px;break-inside:auto}
+figure,.tablewrap{break-inside:avoid}
+a{color:inherit}
+}
+</style></head><body>
+<a class="skip" href="#problem">Skip to content</a>
+
+<header class="hero"><div class="wrap">
+<p class="eyebrow">HW 4 &middot; AI-assisted machine learning project</p>
+<h1>Can machine learning predict run vs. pass in the NFL?</h1>
+<p class="links" id="code-link" hidden><a href="#">Code, tests and README on GitHub &rarr;</a></p><p class="lede">Before every snap a defense guesses whether the offense will run or pass. Can a model make that guess from the game situation alone, and does it beat a smart non-AI table?</p>
+<div class="answer">
+<p><b>Short answer: yes, but modestly.</b> Gradient boosting calls the play correctly <b>70.8%</b> of the time on 64,149 plays from 2024&ndash;2025 that it never saw, versus 60.1% for always guessing &ldquo;pass&rdquo;.</p>
+<p>Against the fairest non-AI baseline, a lookup table that also knows the score and clock (69.4%), the edge is <b>+1.4 points</b> (95% CI [+1.1, +1.6]). About 78% of the gain over a naive table is simply knowing the game situation, which a good coach already does.</p>
+</div>
+<ul class="stats">
+<li class="stat main"><b>70.8%</b><span class="t">Gradient boosting</span><span class="s">Situation only (the headline model)</span></li>
+<li class="stat"><b>69.4%</b><span class="t">Best non-AI baseline</span><span class="s">Lookup table + score and clock</span></li>
+<li class="stat"><b>60.1%</b><span class="t">Always guess &ldquo;pass&rdquo;</span><span class="s">The floor: no information used</span></li>
+<li class="stat"><b>73.5%</b><span class="t">Boosting + formation</span><span class="s">Once shotgun / no-huddle is visible</span></li>
+</ul>
+<p class="cap">Accuracy on the 2024&ndash;2025 test plays, which were used once, after every choice was made.</p>
+</div></header>
+<nav class="toc" aria-label="Sections"><ul><li><a href="#problem">Problem</a></li><li><a href="#data">Data</a></li><li><a href="#models">Models</a></li><li><a href="#baselines">Baselines</a></li><li><a href="#evaluation">Evaluation</a></li><li><a href="#results">Results</a></li><li><a href="#failures">Failures</a></li><li><a href="#errors">Errors</a></li><li><a href="#limits">Limits</a></li><li><a href="#conclusions">Conclusions</a></li><li><a href="#reproduce">Reproduce</a></li></ul></nav>
+<main class="wrap">
+<section id="problem">
+<h2><span class="num">1</span>The problem and why it is an AI/ML problem</h2>
+<p><b>Task.</b> Given the down, distance, field position, score, clock and timeouts, predict whether the next play is a run or a pass. Defensive coordinators shape personnel and coverage around this guess, and analysts use it to judge how surprising a call was.</p>
+<p><b>Why ML.</b> This is supervised classification on tabular data: hundreds of thousands of past plays, each labeled by what the offense actually did, and no formula for the answer. The effects interact (needing 10 yards means something different when trailing late than when tied early), which is where learned models can help.</p>
+<p><b>Can it be done without AI?</b> Partly. Coaches have long used rules of thumb and scouting tables. ML could improve on them by learning the cut-offs and interactions from data instead of hand-set thresholds, and by giving probabilities instead of a yes/no. So the real question is not &ldquo;does ML beat guessing?&rdquo; but &ldquo;does it beat a smart human-style table, and by how much?&rdquo; Section 4 describes four non-AI baselines.</p>
+</section>
+
+<section id="data">
+<h2><span class="num">2</span>Data</h2>
+<p><b>Source.</b> nflverse / nflfastR play-by-play data, one row per play: <a href="https://github.com/nflverse/nflverse-data/releases/tag/pbp">github.com/nflverse/nflverse-data</a>, produced by the <a href="https://github.com/nflverse/nflfastR">nflfastR</a> project (MIT license, from nfl.com). The code in the repository downloads regular seasons 2016&ndash;2025; nothing was collected by hand.</p>
+<p><b>Labels.</b> Free and objective: a play is a <b>pass</b> if its type is pass or the quarterback scrambled (the call was a pass), otherwise a <b>run</b>.</p>
+<p><b>What I kept.</b> 319,381 regular-season run and pass plays on 1st&ndash;3rd down in regulation. I dropped punts, kicks, kneel-downs, spikes, plays erased by a penalty, overtime (the clocks restart) and 4th downs (teams only run or pass then when they choose to go for it, a self-selected situation).</p>
+<details><summary>Rows removed by each filter, per season</summary><div class="dbody"><div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable table"><table class="compact"><thead><tr><th scope="col">Season</th><th scope="col">All plays</th><th scope="col">Regular season</th><th scope="col">Run/pass</th><th scope="col">Regulation</th><th scope="col">Downs 1-3</th><th scope="col">Dropped (missing)</th><th scope="col">Used</th></tr></thead><tbody><tr><th scope="row">2016</th><td>47,651</td><td>45,707</td><td>32,392</td><td>32,142</td><td>31,566</td><td>0</td><td>31,566</td></tr><tr><th scope="row">2017</th><td>47,245</td><td>45,268</td><td>32,070</td><td>31,892</td><td>31,329</td><td>0</td><td>31,329</td></tr><tr><th scope="row">2018</th><td>47,109</td><td>45,120</td><td>31,881</td><td>31,609</td><td>30,952</td><td>0</td><td>30,952</td></tr><tr><th scope="row">2019</th><td>47,260</td><td>45,339</td><td>32,158</td><td>32,040</td><td>31,336</td><td>0</td><td>31,336</td></tr><tr><th scope="row">2020</th><td>47,705</td><td>45,406</td><td>32,575</td><td>32,427</td><td>31,643</td><td>0</td><td>31,643</td></tr><tr><th scope="row">2021</th><td>49,922</td><td>47,651</td><td>34,139</td><td>33,828</td><td>32,888</td><td>0</td><td>32,888</td></tr><tr><th scope="row">2022</th><td>49,434</td><td>47,157</td><td>33,768</td><td>33,475</td><td>32,629</td><td>0</td><td>32,629</td></tr><tr><th scope="row">2023</th><td>49,665</td><td>47,399</td><td>33,963</td><td>33,805</td><td>32,889</td><td>0</td><td>32,889</td></tr><tr><th scope="row">2024</th><td>49,492</td><td>47,274</td><td>33,470</td><td>33,296</td><td>32,400</td><td>0</td><td>32,400</td></tr><tr><th scope="row">2025</th><td>48,771</td><td>46,452</td><td>32,941</td><td>32,748</td><td>31,749</td><td>0</td><td>31,749</td></tr></tbody></table></div><p class="note">No plays had to be dropped for missing values. The cleaned table is committed to the repository as the evaluation data.</p></div></details>
+
+<h3>What the AI solution takes in and produces</h3>
+<ul>
+<li><b>Input (known before the snap):</b> down, yards to go, yards from the end zone, quarter, seconds left in the game and half, score difference, both teams' timeouts, goal-to-go, home or away.</li>
+<li><b>Output:</b> the probability that the play is a pass; 0.5 or higher means &ldquo;pass&rdquo;.</li>
+<li><b>Learns from:</b> 255,232 labeled plays from 2016&ndash;2023. It never sees anything that describes the play itself (yards gained, pass length) or team and player identity; a unit test enforces this.</li>
+<li><b>Optional extension:</b> <code>shotgun</code> and <code>no_huddle</code>. These show only as the offense lines up, so these models are reported separately and are not the headline.</li>
+</ul>
+
+<h3>Train / validation / test split</h3>
+<p>The split is by <b>season, in time order</b>, never random: a random split would put plays from one game in both training and test sets and let the model peek at the future. The validation season chooses hyperparameters; the test seasons were used once, after the final models were fit.</p>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable table"><table class="compact llast"><thead><tr><th scope="col">Split</th><th scope="col">Seasons</th><th scope="col">Games</th><th scope="col">Plays</th><th scope="col">Pass share</th><th scope="col">Used for</th></tr></thead><tbody><tr><th scope="row">Train</th><td>2016-2022</td><td>1,823</td><td>222,343</td><td>61.2%</td><td>Fit the models</td></tr><tr><th scope="row">Validation</th><td>2023</td><td>272</td><td>32,889</td><td>61.0%</td><td>Choose hyperparameters</td></tr><tr><th scope="row">Test</th><td>2024-2025</td><td>544</td><td>64,149</td><td>60.1%</td><td>Final score, used once</td></tr></tbody></table></div>
+</section>
+
+<section id="models">
+<h2><span class="num">3</span>Models and why I chose them</h2>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable table"><table class="prose"><thead><tr><th scope="col"><span class='sr'>Aspect</span></th><th scope="col">Logistic regression</th><th scope="col">Gradient boosting (chosen)</th></tr></thead><tbody><tr><th scope="row">What it is</th><td>A weighted sum of the inputs, turned into a probability.</td><td>Many small decision trees, each correcting the previous ones (scikit-learn <code>HistGradientBoostingClassifier</code>).</td></tr><tr><th scope="row">Strengths</th><td>Fast, transparent, hard to overfit, usually well calibrated.</td><td>Finds non-linear effects and interactions by itself; trains in seconds on 250k rows.</td></tr><tr><th scope="row">Weaknesses</th><td>Only straight-line effects unless I hand-build the interactions.</td><td>Harder to explain, more settings to tune, can overfit if not controlled.</td></tr><tr><th scope="row">Setup</th><td>Standardized inputs, one-hot down and quarter, three hand-built features; regularization tuned on validation.</td><td>Raw inputs; learning rate and tree size tuned on validation; number of trees by early stopping.</td></tr></tbody></table></div>
+<p><b>Why gradient boosting over logistic regression.</b> Play calling depends on interactions between score, clock and down. A linear model needs me to guess each interaction in advance; boosting finds them. The cost is interpretability, so I also report permutation importance. The results bear the choice out: boosting beats logistic regression by +3.1 accuracy points (95% CI [+2.7, +3.4]).</p>
+<p class="note"><b>Not tried:</b> random forests, neural networks and large language models. I expect a forest to match boosting and neural nets or LLMs to lose on 11 numeric columns, but that is an expectation, not a finding.</p>
+<details><summary>Hyperparameter tuning (validation season only)</summary><div class="dbody"><div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable table"><table class="l2"><thead><tr><th scope="col">Model</th><th scope="col">Chosen setting</th><th scope="col">Validation log loss</th><th scope="col">Range over settings tried</th></tr></thead><tbody><tr><th scope="row">Logistic regression</th><td>C=0.01</td><td>0.5824</td><td>0.5824 to 0.5825</td></tr><tr><th scope="row">Gradient boosting</th><td>learning_rate=0.05, max_leaf_nodes=31</td><td>0.5299</td><td>0.5299 to 0.5305</td></tr><tr><th scope="row">Logistic regression + formation</th><td>C=0.1</td><td>0.5474</td><td>0.5474 to 0.5474</td></tr><tr><th scope="row">Gradient boosting + formation</th><td>learning_rate=0.05, max_leaf_nodes=63</td><td>0.5074</td><td>0.5074 to 0.5087</td></tr></tbody></table></div><p class="note">Validation scores barely move across the settings tried, so the results do not hinge on a lucky choice.</p></div></details>
+</section>
+
+<section id="baselines">
+<h2><span class="num">4</span>The non-AI approaches I compared against</h2>
+<ol>
+<li><b>Always predict the majority class (&ldquo;pass&rdquo;).</b> No information used; sets the floor.</li>
+<li><b>Hand-written rule of thumb.</b> Pass if 7+ yards to go, or 3rd down with 4+ to go, or trailing with two minutes or less left in a half. Written from football sense before seeing results, never tuned.</li>
+<li><b>Historical lookup table.</b> The pass rate in training seasons for each down, distance band and field zone: the scouting table a coach could keep.</li>
+<li><b>Lookup table + game script.</b> The same table, also split by score margin and clock (last two minutes of a half, rest of the 4th quarter, everything else).</li>
+</ol>
+<div class="callout"><p><b>A disclosure.</b> I added #4 <i>after</i> seeing the first results, because the plain lookup (64.8%) ignored score and clock and was an unfairly weak opponent: ML looked +6.0 points better. The bands were fixed in advance and not tuned on the test set, but it was a second look. It is why the headline edge is +1.4 points rather than +6.0.</p></div>
+</section>
+
+<section id="evaluation">
+<h2><span class="num">5</span>Evaluation</h2>
+<h3>Which measures, and why</h3>
+<ul>
+<li><b>Accuracy</b> is easy to read, but about 60% of plays are passes, so always guessing &ldquo;pass&rdquo; already scores 60.1%. It is never read without that reference.</li>
+<li><b>Balanced accuracy and macro-F1</b> weight runs and passes equally, so guessing the common class cannot inflate them. (F1 on the &ldquo;pass&rdquo; class alone barely separates the methods: 0.751 for always-pass vs. 0.752 for boosting, so I do not use it.)</li>
+<li><b>Log loss and Brier score</b> judge the probabilities, not just the call: a defense cares whether a play is 55% or 95% likely to be a pass.</li>
+<li><b>ROC-AUC and a calibration curve</b> check how well plays are ranked, and whether &ldquo;70% pass&rdquo; really means about 70%.</li>
+<li><b>95% confidence intervals</b> come from resampling whole <i>games</i>, because plays within a game are not independent. Method-to-method comparisons are paired on the same plays.</li>
+</ul>
+</section>
+
+<section id="results">
+<h2><span class="num">6</span>Results</h2>
+<h3>Results on the held-out test seasons</h3>
+<div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable table"><table class=""><thead><tr><th scope="col">Method</th><th scope="col">Accuracy (95% CI)</th><th scope="col">Balanced acc.</th><th scope="col">Macro-F1</th><th scope="col">ROC-AUC</th><th scope="col">Log loss</th><th scope="col">Brier</th></tr></thead><tbody><tr><th scope="row">Always predict the majority class</th><td>60.1% <span class='note'>(59.6%&ndash;60.6%)</span></td><td>50.0%</td><td>0.375</td><td>0.500</td><td>0.673</td><td>0.240</td></tr><tr><th scope="row">Hand-written rule of thumb</th><td>62.6% <span class='note'>(62.2%&ndash;63.0%)</span></td><td>56.9%</td><td>0.556</td><td>n/a</td><td>n/a</td><td>n/a</td></tr><tr><th scope="row">Historical lookup table (down, distance, field zone)</th><td>64.8% <span class='note'>(64.3%&ndash;65.2%)</span></td><td>58.8%</td><td>0.575</td><td>0.711</td><td>0.595</td><td>0.207</td></tr><tr><th scope="row">Lookup table + game script (score, clock)</th><td>69.4% <span class='note'>(69.1%&ndash;69.8%)</span></td><td>68.3%</td><td>0.683</td><td>0.761</td><td>0.562</td><td>0.192</td></tr><tr><th scope="row">Logistic regression</th><td>67.7% <span class='note'>(67.3%&ndash;68.1%)</span></td><td>64.7%</td><td>0.650</td><td>0.741</td><td>0.582</td><td>0.200</td></tr><tr class='hl'><th scope="row">Gradient boosting</th><td>70.8% <span class='note'>(70.4%&ndash;71.2%)</span></td><td>70.0%</td><td>0.698</td><td>0.787</td><td>0.533</td><td>0.182</td></tr><tr><th scope="row">Logistic regression + formation</th><td>71.9% <span class='note'>(71.5%&ndash;72.4%)</span></td><td>69.1%</td><td>0.696</td><td>0.783</td><td>0.550</td><td>0.186</td></tr><tr><th scope="row">Gradient boosting + formation</th><td>73.5% <span class='note'>(73.1%&ndash;74.0%)</span></td><td>71.5%</td><td>0.718</td><td>0.811</td><td>0.513</td><td>0.173</td></tr></tbody></table></div>
+<p class="note">Highlighted: the headline model. The rule of thumb gives yes/no calls only, so it has no probability-based scores.</p>
+<figure><div class="figbox"><img src="figures/model_comparison.png" alt="Dot plot of test accuracy and log loss with 95% confidence intervals for all eight methods" width="1746" height="656" loading="lazy" decoding="async"></div>
+<figcaption>Test accuracy and log loss with 95% intervals. Grey: non-AI baselines. Orange: logistic regression. Blue: gradient boosting.</figcaption></figure>
+
+<h3>Does the AI beat a reasonable non-AI approach?</h3>
+<ul>
+<li><b>Yes, modestly.</b> Boosting beats the game-script lookup by +1.4 accuracy points and 0.029 in log loss. Both intervals exclude zero, and it wins in each test season.</li>
+<li><b>Most of the gain over a naive table is game situation, not ML.</b> Adding score and clock to the lookup recovered about 78% of the gap to boosting.</li>
+<li><b>Model choice matters.</b> Logistic regression (67.7%) is <i>worse</i> than the game-script table (69.4%), plausibly because a linear model misses interactions (I did not test this). ML is not automatically better than a good table.</li>
+<li><b>Formation helps a lot but arrives late.</b> Adding shotgun and no-huddle gives +2.7 points (73.5%), but that information is revealed as the offense lines up.</li>
+</ul>
+<details><summary>All pairwise comparisons, with confidence intervals</summary><div class="dbody"><div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable table"><table class=""><thead><tr><th scope="col">Comparison (same test plays)</th><th scope="col">Accuracy diff.</th><th scope="col">95% CI</th><th scope="col">Log-loss diff.</th><th scope="col">95% CI</th></tr></thead><tbody><tr><th scope="row">Gradient boosting vs. always-majority</th><td>+10.7 pts</td><td>[+10.1, +11.3]</td><td>n/a</td><td>n/a</td></tr><tr><th scope="row">Gradient boosting vs. hand-written rule</th><td>+8.2 pts</td><td>[+7.7, +8.7]</td><td>n/a</td><td>n/a</td></tr><tr><th scope="row">Gradient boosting vs. basic lookup table</th><td>+6.0 pts</td><td>[+5.5, +6.5]</td><td>-0.062</td><td>[-0.066, -0.059]</td></tr><tr><th scope="row">Gradient boosting vs. lookup + game script</th><td>+1.4 pts</td><td>[+1.1, +1.6]</td><td>-0.029</td><td>[-0.031, -0.027]</td></tr><tr><th scope="row">Logistic regression vs. lookup + game script</th><td>-1.7 pts</td><td>[-2.0, -1.4]</td><td>+0.020</td><td>[+0.018, +0.022]</td></tr><tr><th scope="row">Gradient boosting vs. logistic regression</th><td>+3.1 pts</td><td>[+2.7, +3.4]</td><td>-0.049</td><td>[-0.052, -0.047]</td></tr><tr><th scope="row">Adding formation to gradient boosting</th><td>+2.7 pts</td><td>[+2.3, +3.2]</td><td>-0.020</td><td>[-0.022, -0.017]</td></tr></tbody></table></div><p class="note">A positive accuracy difference or a negative log-loss difference means the first method is better.</p></div></details>
+<details><summary>Accuracy in each test season</summary><div class="dbody"><div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable table"><table class=""><thead><tr><th scope="col">Test season</th><th scope="col">Plays</th><th scope="col">Majority</th><th scope="col">Basic lookup</th><th scope="col">Lookup + script</th><th scope="col">Logistic reg.</th><th scope="col">Grad. boosting</th><th scope="col">GB + formation</th></tr></thead><tbody><tr><th scope="row">2024</th><td>32,400</td><td>60.3%</td><td>64.8%</td><td>69.7%</td><td>68.0%</td><td>71.1%</td><td>73.4%</td></tr><tr><th scope="row">2025</th><td>31,749</td><td>60.0%</td><td>64.8%</td><td>69.2%</td><td>67.5%</td><td>70.5%</td><td>73.7%</td></tr></tbody></table></div></div></details>
+
+<h3>Sanity checks and calibration</h3>
+<ul>
+<li><b>Label-shuffle control.</b> The same model trained on randomly shuffled labels scores 60.1% accuracy (majority rate 60.1%) and ROC-AUC 0.51: chance. So the real model's skill is not a leak or an evaluation bug.</li>
+<li><b>Calibration.</b> In each of ten probability bins, predicted and observed pass rates differ by at most 5.2 points, so the probabilities can be taken at face value.</li>
+<li><b>What it relies on.</b> Mainly down, yards to go, score difference, then the clocks. Home field, timeouts and quarter barely matter. That matches football intuition. (Permutation importance understates features that overlap, such as quarter and game clock.)</li>
+</ul>
+<div class="figpair">
+<figure><div class="figbox"><img src="figures/calibration.png" alt="Calibration curve: predicted versus observed pass rate for gradient boosting and logistic regression" width="692" height="682" loading="lazy" decoding="async"></div>
+<figcaption>Calibration: points near the diagonal mean the probabilities match reality.</figcaption></figure>
+<figure><div class="figbox"><img src="figures/importance.png" alt="Bar chart of permutation importance for each input feature" width="899" height="714" loading="lazy" decoding="async"></div>
+<figcaption>Permutation importance: how much log loss worsens when one input is shuffled.</figcaption></figure>
+</div>
+</section>
+
+<section id="failures">
+<h2><span class="num">7</span>Where it still fails</h2>
+<figure><div class="figbox"><img src="figures/failure_slices.png" alt="Dumbbell chart of accuracy by game situation for the best non-AI baseline versus gradient boosting" width="1428" height="963" loading="lazy" decoding="async"></div>
+<figcaption>Accuracy by game situation on the test seasons. Grey: the game-script lookup table. Blue: gradient boosting.</figcaption></figure>
+<ul>
+<li><b>Biggest wins:</b> last 2 min of a half (+7.4 points) and 4th qtr, leading by 9+ (+7.0), where score and clock dictate the call.</li>
+<li><b>Almost no gain:</b> 3rd & long (8+) (+0.8), 4th qtr, trailing by 9+ (+1.0), 1st down, 10 to go (+1.1). On 3rd and long about 92% of calls are passes already, so little is left to predict.</li>
+<li><b>The weak spot that matters most is 1st and 10.</b> It is 40% of all test plays, offenses pass only 50% of the time, and the model is right just 61.9% (baseline 60.8%). Offenses are deliberately unpredictable here, and the missing information (personnel, opponent, play-caller) matters most.</li>
+<li><b>Overall ceiling.</b> Even with formation, accuracy is 73.5%: about one play in four is still called wrong.</li>
+</ul>
+<details><summary>Accuracy in every situation slice</summary><div class="dbody"><div class="tablewrap" tabindex="0" role="region" aria-label="Scrollable table"><table class=""><thead><tr><th scope="col">Situation</th><th scope="col">Plays</th><th scope="col">Actual pass rate</th><th scope="col">Lookup baseline acc.</th><th scope="col">Grad. boosting acc.</th><th scope="col">Gain (pts)</th></tr></thead><tbody><tr><th scope="row">Last 2 min of a half</th><td>7,464</td><td>77%</td><td>77.5%</td><td>84.9%</td><td>+7.4</td></tr><tr><th scope="row">4th qtr, leading by 9+</th><td>3,328</td><td>34%</td><td>69.3%</td><td>76.3%</td><td>+7.0</td></tr><tr><th scope="row">Backed up (own 20 or less)</th><td>5,992</td><td>59%</td><td>68.0%</td><td>70.4%</td><td>+2.4</td></tr><tr><th scope="row">2nd & short (1-3)</th><td>3,595</td><td>36%</td><td>70.3%</td><td>72.5%</td><td>+2.2</td></tr><tr><th scope="row">Red zone (inside the 20)</th><td>9,804</td><td>53%</td><td>70.4%</td><td>72.5%</td><td>+2.2</td></tr><tr><th scope="row">3rd & short (1-3)</th><td>3,974</td><td>49%</td><td>70.1%</td><td>71.7%</td><td>+1.7</td></tr><tr><th scope="row">2nd & long (8+)</th><td>11,069</td><td>75%</td><td>74.9%</td><td>76.1%</td><td>+1.2</td></tr><tr><th scope="row">3rd & medium (4-7)</th><td>4,291</td><td>91%</td><td>91.4%</td><td>92.6%</td><td>+1.2</td></tr><tr><th scope="row">1st down, 10 to go</th><td>25,702</td><td>50%</td><td>60.8%</td><td>61.9%</td><td>+1.1</td></tr><tr><th scope="row">4th qtr, trailing by 9+</th><td>5,478</td><td>80%</td><td>80.4%</td><td>81.4%</td><td>+1.0</td></tr><tr><th scope="row">3rd & long (8+)</th><td>5,300</td><td>92%</td><td>91.8%</td><td>92.6%</td><td>+0.8</td></tr></tbody></table></div></div></details>
+</section>
+
+<section id="errors">
+<h2><span class="num">8</span>How the code handles errors and unexpected inputs</h2>
+<ul>
+<li><b>Downloads:</b> retries with backoff and timeouts; every file is checked for completeness and gzip integrity before it is used, and a bad cached file is deleted and fetched again. A season that is not published yet (HTTP 404) is skipped with a warning.</li>
+<li><b>Data:</b> a file missing a required column raises a clear <code>DataError</code>. Rows with missing inputs are dropped and counted. The pipeline refuses to run if a split is empty, has one class, is out of time order, or shares a game with another split.</li>
+<li><b>Models:</b> lookup tables fall back to the overall pass rate for unseen situations; probabilities are clipped so log loss is never infinite; the one-hot encoder ignores unseen categories.</li>
+<li><b>Single predictions (<code>predict.py</code>):</b> impossible input (fifth down, negative time, a clock that contradicts the quarter, more yards to go than yards to the end zone, text, NaN) gets a clear message and exit code 2.</li>
+<li><b>Tests:</b> 90 automated tests (<code>python -m unittest discover -s tests</code>) cover cleaning, labels, corrupt and truncated downloads, split leakage, input validation, metrics, an end-to-end run on synthetic data with a planted signal, and repository checks (no secrets, README paths exist). They need no internet.</li>
+</ul>
+<details><summary>Example output of predict.py</summary><div class="dbody"><pre><code>$ python predict.py --down 3 --ydstogo 7 --yardline-100 45 --qtr 4 --game-seconds 420 --half-seconds 420 --score-diff -4 --off-timeouts 2 --def-timeouts 3
+P(pass) = 97.3%   -&gt;   predicted play: PASS
+
+$ python predict.py --down 1 --ydstogo 10 --yardline-100 70 --qtr 4 --game-seconds 300 --half-seconds 300 --score-diff 14
+P(pass) = 10.9%   -&gt;   predicted play: RUN
+
+$ python predict.py --down 5 --ydstogo 7 --yardline-100 45 --qtr 4 --game-seconds 420 --half-seconds 420 --score-diff -4
+Invalid input: down must be 1, 2 or 3 (the model was not trained on 4th downs).
+(exit code 2)
+
+$ python predict.py --down 2 --ydstogo 7 --yardline-100 45 --qtr 1 --game-seconds 100 --half-seconds 100 --score-diff 0
+Invalid input: In quarter 1, game_seconds_remaining must be between 2700 and 3600.
+(exit code 2)
+</code></pre></div></details>
+</section>
+
+<section id="limits">
+<h2><span class="num">9</span>Limitations</h2>
+<ul>
+<li><b>The ceiling is in the data.</b> Personnel, the opposing defense, the quarterback, the play-caller's habits and the game plan are not in these columns, and they drive many calls, especially on 1st down.</li>
+<li><b>One league-wide model.</b> A run-heavy team and a pass-heavy team get the same prediction for the same situation.</li>
+<li><b>Accuracy is not decision value.</b> I measured how often the guess is right, not how much it would help a defense. A +1.4-point edge over a good table may not change a coach's decisions.</li>
+<li><b>Choices that shape the results:</b> 4th downs and overtime excluded, scrambles counted as passes, a 0.5 threshold, the lookup-table bands. Other reasonable choices would move the numbers, probably not the ranking.</li>
+<li><b>Two test seasons.</b> The test set is large (64,149 plays) but covers two years. Strategy drifts (passes were 61.2% of training plays and 60.1% of test plays), so a model trained on 2016&ndash;2023 slowly gets stale.</li>
+<li><b>Process caveats.</b> One baseline was added after the first results (Section 4); no model or hyperparameter was changed after seeing test results. Boosting's early stopping holds out a random 10% of training plays, a mild time mix inside the training data only. nflverse occasionally corrects old games; the SHA-256 of each raw file used is stored in <code>results/results.json</code>.</li>
+<li><b>Not a betting tool.</b> Nothing here is tested against betting markets.</li>
+</ul>
+</section>
+
+<section id="conclusions">
+<h2><span class="num">10</span>Conclusions</h2>
+<ol>
+<li>From the situation alone, ML calls the next play correctly about 71% of the time, and its probabilities are well calibrated.</li>
+<li>That beats every non-AI approach I built, but the margin over a fair, game-aware lookup table is small (+1.4 accuracy points). Much of the apparent ML advantage over naive baselines is just knowing the score and clock.</li>
+<li>The practical value is better <i>probabilities</i> (log loss 0.533 vs. 0.562) and automatic discovery of interactions, not a dramatic jump in right/wrong calls. The model is weakest on 1st and 10, so improving it needs new information, not a fancier algorithm.</li>
+</ol>
+</section>
+
+<section id="reproduce">
+<h2><span class="num">11</span>Reproducing this</h2>
+<p>Code, tests and a README with exact commands are in <span id="repo-link">the project repository (linked in the Canvas submission)</span>. The cleaned evaluation data is included, so no download is needed.</p>
+<pre><code>pip install -r requirements.txt
+python run_experiment.py --use-processed   # offline, about 1 minute
+python build_site.py                       # rebuilds this page</code></pre>
+<p class="note">Everything is seeded. Tested with Python 3.13.18, scikit-learn 1.9.1, pandas 3.0.5, numpy 2.5.3. No API keys are used.</p>
+</section>
+</main>
+<footer><div class="wrap"><p>Data: nflverse / nflfastR (MIT license). Built with an AI coding agent (Claude) as part of the assignment; every number on this page is generated by the code in the repository.</p></div></footer>
+
+<script>
+(function(){
+  /* Served from <user>.github.io/<repo>/ ? Then link to github.com/<user>/<repo> automatically. */
+  var m=location.hostname.match(/^([^.]+)\.github\.io$/i), repo=location.pathname.split('/').filter(Boolean)[0];
+  if(m&&repo){
+    var url='https://github.com/'+m[1]+'/'+repo, s=document.getElementById('repo-link'), c=document.getElementById('code-link');
+    if(s){var a=document.createElement('a');a.href=url;a.textContent='GitHub repository';s.replaceWith(a);}
+    if(c){c.querySelector('a').href=url;c.hidden=false;}
+  }
+})();
+(function(){
+  var nav=document.querySelector('.toc ul'); if(!nav||!('IntersectionObserver' in window))return;
+  var links=[].slice.call(nav.querySelectorAll('a')), byId={};
+  links.forEach(function(a){byId[a.getAttribute('href').slice(1)]=a});
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(!e.isIntersecting)return;
+      links.forEach(function(a){a.removeAttribute('aria-current')});
+      var a=byId[e.target.id]; if(!a)return;
+      a.setAttribute('aria-current','true');
+      nav.scrollLeft=a.offsetLeft-nav.clientWidth/2+a.offsetWidth/2;
+    });
+  },{rootMargin:'-15% 0px -75% 0px'});
+  [].forEach.call(document.querySelectorAll('main section[id]'),function(s){io.observe(s)});
+})();
+</script>
+</body></html>

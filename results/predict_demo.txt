@@ -1,0 +1,13 @@
+$ python predict.py --down 3 --ydstogo 7 --yardline-100 45 --qtr 4 --game-seconds 420 --half-seconds 420 --score-diff -4 --off-timeouts 2 --def-timeouts 3
+P(pass) = 97.3%   ->   predicted play: PASS
+
+$ python predict.py --down 1 --ydstogo 10 --yardline-100 70 --qtr 4 --game-seconds 300 --half-seconds 300 --score-diff 14
+P(pass) = 10.9%   ->   predicted play: RUN
+
+$ python predict.py --down 5 --ydstogo 7 --yardline-100 45 --qtr 4 --game-seconds 420 --half-seconds 420 --score-diff -4
+Invalid input: down must be 1, 2 or 3 (the model was not trained on 4th downs).
+(exit code 2)
+
+$ python predict.py --down 2 --ydstogo 7 --yardline-100 45 --qtr 1 --game-seconds 100 --half-seconds 100 --score-diff 0
+Invalid input: In quarter 1, game_seconds_remaining must be between 2700 and 3600.
+(exit code 2)

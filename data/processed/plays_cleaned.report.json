@@ -1,0 +1,118 @@
+{
+  "loaded": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "per_season": {
+    "2016": {
+      "after_downs_1_to_3": 31566,
+      "after_regular_season": 45707,
+      "after_regulation_only": 32142,
+      "after_run_or_pass": 32392,
+      "dropped_missing_values": 0,
+      "rows_final": 31566,
+      "rows_raw": 47651
+    },
+    "2017": {
+      "after_downs_1_to_3": 31329,
+      "after_regular_season": 45268,
+      "after_regulation_only": 31892,
+      "after_run_or_pass": 32070,
+      "dropped_missing_values": 0,
+      "rows_final": 31329,
+      "rows_raw": 47245
+    },
+    "2018": {
+      "after_downs_1_to_3": 30952,
+      "after_regular_season": 45120,
+      "after_regulation_only": 31609,
+      "after_run_or_pass": 31881,
+      "dropped_missing_values": 0,
+      "rows_final": 30952,
+      "rows_raw": 47109
+    },
+    "2019": {
+      "after_downs_1_to_3": 31336,
+      "after_regular_season": 45339,
+      "after_regulation_only": 32040,
+      "after_run_or_pass": 32158,
+      "dropped_missing_values": 0,
+      "rows_final": 31336,
+      "rows_raw": 47260
+    },
+    "2020": {
+      "after_downs_1_to_3": 31643,
+      "after_regular_season": 45406,
+      "after_regulation_only": 32427,
+      "after_run_or_pass": 32575,
+      "dropped_missing_values": 0,
+      "rows_final": 31643,
+      "rows_raw": 47705
+    },
+    "2021": {
+      "after_downs_1_to_3": 32888,
+      "after_regular_season": 47651,
+      "after_regulation_only": 33828,
+      "after_run_or_pass": 34139,
+      "dropped_missing_values": 0,
+      "rows_final": 32888,
+      "rows_raw": 49922
+    },
+    "2022": {
+      "after_downs_1_to_3": 32629,
+      "after_regular_season": 47157,
+      "after_regulation_only": 33475,
+      "after_run_or_pass": 33768,
+      "dropped_missing_values": 0,
+      "rows_final": 32629,
+      "rows_raw": 49434
+    },
+    "2023": {
+      "after_downs_1_to_3": 32889,
+      "after_regular_season": 47399,
+      "after_regulation_only": 33805,
+      "after_run_or_pass": 33963,
+      "dropped_missing_values": 0,
+      "rows_final": 32889,
+      "rows_raw": 49665
+    },
+    "2024": {
+      "after_downs_1_to_3": 32400,
+      "after_regular_season": 47274,
+      "after_regulation_only": 33296,
+      "after_run_or_pass": 33470,
+      "dropped_missing_values": 0,
+      "rows_final": 32400,
+      "rows_raw": 49492
+    },
+    "2025": {
+      "after_downs_1_to_3": 31749,
+      "after_regular_season": 46452,
+      "after_regulation_only": 32748,
+      "after_run_or_pass": 32941,
+      "dropped_missing_values": 0,
+      "rows_final": 31749,
+      "rows_raw": 48771
+    }
+  },
+  "raw_sha256": {
+    "2016": "07b7891c8423b5be02f51210c18b0ed30f41d5ee295552750fde811922428b85",
+    "2017": "7e8fd25fff875bfe2712da4d0f8e0d2d23e29ade8ee6fadde65d01faeaa95128",
+    "2018": "11617aecb99b99acfc053ee8eeb96f02d46c33e00e682d9395f0aabe3382d64f",
+    "2019": "166a85ff5cb4fb6c76fa4d20c5614d1d73f83ed32b2f70516d89b0d6e4c7b5e0",
+    "2020": "71550eb9d23b0d9e835c329a81018cda3d884145c80ac5969e091be84b806023",
+    "2021": "82e8e33c8572d7551a7cb01478c0b728ceb6ee86c5d0ae1a6658611702bf3f67",
+    "2022": "22a11c660d79125406a31ebf1af83d2df58fe32ca9b1ddc13a8582bf3daa1488",
+    "2023": "05c0db35e6e7276f11b4e8495dac0c4a08a1dbc1890b4ce3b840761e3ce7f553",
+    "2024": "323fe04d88243977fafb83749d797cf5aa742cd4056e24b1de9d3215db286b13",
+    "2025": "c5d8ea60b5b9163a6db133a0a7a868fb4a325cda03a22e9e1cf620a6868ac280"
+  }
+}

@@ -1,0 +1,883 @@
+{
+  "config": {
+    "train_seasons": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022
+    ],
+    "validation_seasons": [
+      2023
+    ],
+    "test_seasons": [
+      2024,
+      2025
+    ],
+    "seed": 0,
+    "n_boot": 2000,
+    "quick": false,
+    "situation_features": [
+      "down",
+      "ydstogo",
+      "yardline_100",
+      "qtr",
+      "game_seconds_remaining",
+      "half_seconds_remaining",
+      "score_differential",
+      "posteam_timeouts_remaining",
+      "defteam_timeouts_remaining",
+      "goal_to_go",
+      "is_home"
+    ],
+    "formation_features": [
+      "shotgun",
+      "no_huddle"
+    ]
+  },
+  "versions": {
+    "python": "3.13.18",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  },
+  "data_hashes": {
+    "2016": "07b7891c8423b5be02f51210c18b0ed30f41d5ee295552750fde811922428b85",
+    "2017": "7e8fd25fff875bfe2712da4d0f8e0d2d23e29ade8ee6fadde65d01faeaa95128",
+    "2018": "11617aecb99b99acfc053ee8eeb96f02d46c33e00e682d9395f0aabe3382d64f",
+    "2019": "166a85ff5cb4fb6c76fa4d20c5614d1d73f83ed32b2f70516d89b0d6e4c7b5e0",
+    "2020": "71550eb9d23b0d9e835c329a81018cda3d884145c80ac5969e091be84b806023",
+    "2021": "82e8e33c8572d7551a7cb01478c0b728ceb6ee86c5d0ae1a6658611702bf3f67",
+    "2022": "22a11c660d79125406a31ebf1af83d2df58fe32ca9b1ddc13a8582bf3daa1488",
+    "2023": "05c0db35e6e7276f11b4e8495dac0c4a08a1dbc1890b4ce3b840761e3ce7f553",
+    "2024": "323fe04d88243977fafb83749d797cf5aa742cd4056e24b1de9d3215db286b13",
+    "2025": "c5d8ea60b5b9163a6db133a0a7a868fb4a325cda03a22e9e1cf620a6868ac280"
+  },
+  "processed_sha256": "a8b95963af24658c8fb6cbc2bc6a48ba09be8b7240eb8c32ea37d48a67848a28",
+  "data_report": {
+    "loaded": [
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025
+    ],
+    "per_season": {
+      "2016": {
+        "after_downs_1_to_3": 31566,
+        "after_regular_season": 45707,
+        "after_regulation_only": 32142,
+        "after_run_or_pass": 32392,
+        "dropped_missing_values": 0,
+        "rows_final": 31566,
+        "rows_raw": 47651
+      },
+      "2017": {
+        "after_downs_1_to_3": 31329,
+        "after_regular_season": 45268,
+        "after_regulation_only": 31892,
+        "after_run_or_pass": 32070,
+        "dropped_missing_values": 0,
+        "rows_final": 31329,
+        "rows_raw": 47245
+      },
+      "2018": {
+        "after_downs_1_to_3": 30952,
+        "after_regular_season": 45120,
+        "after_regulation_only": 31609,
+        "after_run_or_pass": 31881,
+        "dropped_missing_values": 0,
+        "rows_final": 30952,
+        "rows_raw": 47109
+      },
+      "2019": {
+        "after_downs_1_to_3": 31336,
+        "after_regular_season": 45339,
+        "after_regulation_only": 32040,
+        "after_run_or_pass": 32158,
+        "dropped_missing_values": 0,
+        "rows_final": 31336,
+        "rows_raw": 47260
+      },
+      "2020": {
+        "after_downs_1_to_3": 31643,
+        "after_regular_season": 45406,
+        "after_regulation_only": 32427,
+        "after_run_or_pass": 32575,
+        "dropped_missing_values": 0,
+        "rows_final": 31643,
+        "rows_raw": 47705
+      },
+      "2021": {
+        "after_downs_1_to_3": 32888,
+        "after_regular_season": 47651,
+        "after_regulation_only": 33828,
+        "after_run_or_pass": 34139,
+        "dropped_missing_values": 0,
+        "rows_final": 32888,
+        "rows_raw": 49922
+      },
+      "2022": {
+        "after_downs_1_to_3": 32629,
+        "after_regular_season": 47157,
+        "after_regulation_only": 33475,
+        "after_run_or_pass": 33768,
+        "dropped_missing_values": 0,
+        "rows_final": 32629,
+        "rows_raw": 49434
+      },
+      "2023": {
+        "after_downs_1_to_3": 32889,
+        "after_regular_season": 47399,
+        "after_regulation_only": 33805,
+        "after_run_or_pass": 33963,
+        "dropped_missing_values": 0,
+        "rows_final": 32889,
+        "rows_raw": 49665
+      },
+      "2024": {
+        "after_downs_1_to_3": 32400,
+        "after_regular_season": 47274,
+        "after_regulation_only": 33296,
+        "after_run_or_pass": 33470,
+        "dropped_missing_values": 0,
+        "rows_final": 32400,
+        "rows_raw": 49492
+      },
+      "2025": {
+        "after_downs_1_to_3": 31749,
+        "after_regular_season": 46452,
+        "after_regulation_only": 32748,
+        "after_run_or_pass": 32941,
+        "dropped_missing_values": 0,
+        "rows_final": 31749,
+        "rows_raw": 48771
+      }
+    }
+  },
+  "splits": {
+    "train": {
+      "n_plays": 222343,
+      "n_games": 1823,
+      "pass_rate": 0.6119419095721476,
+      "seasons": [
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022
+      ]
+    },
+    "validation": {
+      "n_plays": 32889,
+      "n_games": 272,
+      "pass_rate": 0.6100823983702758,
+      "seasons": [
+        2023
+      ]
+    },
+    "test": {
+      "n_plays": 64149,
+      "n_games": 544,
+      "pass_rate": 0.6011317401674228,
+      "seasons": [
+        2024,
+        2025
+      ]
+    }
+  },
+  "tuning": {
+    "best": {
+      "logreg_situation": {
+        "C": 0.01
+      },
+      "gbm_situation": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31
+      },
+      "logreg_formation": {
+        "C": 0.1
+      },
+      "gbm_formation": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 63
+      }
+    },
+    "all": {
+      "logreg_situation": [
+        {
+          "params": {
+            "C": 0.01
+          },
+          "val_log_loss": 0.5824299489444784
+        },
+        {
+          "params": {
+            "C": 0.1
+          },
+          "val_log_loss": 0.5824889823720951
+        },
+        {
+          "params": {
+            "C": 1.0
+          },
+          "val_log_loss": 0.5824996746725318
+        },
+        {
+          "params": {
+            "C": 10.0
+          },
+          "val_log_loss": 0.5825007835617285
+        }
+      ],
+      "gbm_situation": [
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15
+          },
+          "val_log_loss": 0.530505675147851
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31
+          },
+          "val_log_loss": 0.5299316069864384
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 63
+          },
+          "val_log_loss": 0.5301601699205435
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15
+          },
+          "val_log_loss": 0.5301702612803075
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31
+          },
+          "val_log_loss": 0.5301517284638158
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 63
+          },
+          "val_log_loss": 0.5303263614297872
+        }
+      ],
+      "logreg_formation": [
+        {
+          "params": {
+            "C": 0.01
+          },
+          "val_log_loss": 0.5474063018568218
+        },
+        {
+          "params": {
+            "C": 0.1
+          },
+          "val_log_loss": 0.5473966107694034
+        },
+        {
+          "params": {
+            "C": 1.0
+          },
+          "val_log_loss": 0.5473997303161687
+        },
+        {
+          "params": {
+            "C": 10.0
+          },
+          "val_log_loss": 0.5474000706769159
+        }
+      ],
+      "gbm_formation": [
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15
+          },
+          "val_log_loss": 0.5082252489364992
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31
+          },
+          "val_log_loss": 0.5079278405046784
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 63
+          },
+          "val_log_loss": 0.5073931577312156
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15
+          },
+          "val_log_loss": 0.5086744238663026
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31
+          },
+          "val_log_loss": 0.5081156762311198
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 63
+          },
+          "val_log_loss": 0.5079527731866871
+        }
+      ]
+    }
+  },
+  "test_metrics": [
+    {
+      "key": "majority",
+      "kind": "baseline",
+      "name": "Always predict the majority class",
+      "accuracy": 0.6011317401674228,
+      "balanced_accuracy": 0.5,
+      "f1_macro": 0.3754417735198762,
+      "precision_pass": 0.6011317401674228,
+      "recall_pass": 1.0,
+      "f1_pass": 0.7508835470397524,
+      "roc_auc": 0.5,
+      "log_loss": 0.6727845717772256,
+      "brier": 0.23988410774713648,
+      "acc_ci": {
+        "mean": 0.6011317401674228,
+        "lo": 0.5961704997172765,
+        "hi": 0.6061682161536632
+      },
+      "logloss_ci": {
+        "mean": 0.6727845717772265,
+        "lo": 0.6704956274664273,
+        "hi": 0.6750393235389529
+      }
+    },
+    {
+      "key": "rule",
+      "kind": "baseline",
+      "name": "Hand-written rule of thumb",
+      "accuracy": 0.6257151319584093,
+      "balanced_accuracy": 0.5686557899651092,
+      "f1_macro": 0.5556362379911841,
+      "precision_pass": 0.6424934393482433,
+      "recall_pass": 0.8507598153622737,
+      "f1_pass": 0.7321030081228243,
+      "roc_auc": null,
+      "log_loss": null,
+      "brier": null,
+      "acc_ci": {
+        "mean": 0.6257151319584093,
+        "lo": 0.6215069339302771,
+        "hi": 0.6297283309993733
+      },
+      "logloss_ci": null
+    },
+    {
+      "key": "lookup",
+      "kind": "baseline",
+      "name": "Historical lookup table (down, distance, field zone)",
+      "accuracy": 0.6476952095901729,
+      "balanced_accuracy": 0.5881938695274385,
+      "f1_macro": 0.5751827905490557,
+      "precision_pass": 0.6532155884046842,
+      "recall_pass": 0.8823712463046522,
+      "f1_pass": 0.7506949653620438,
+      "roc_auc": 0.7105415723111574,
+      "log_loss": 0.5953890279368466,
+      "brier": 0.2066852750382379,
+      "acc_ci": {
+        "mean": 0.6476952095901729,
+        "lo": 0.6434719457053639,
+        "hi": 0.6518555318956786
+      },
+      "logloss_ci": {
+        "mean": 0.5953890279368466,
+        "lo": 0.5919434182017527,
+        "hi": 0.5987771544928319
+      }
+    },
+    {
+      "key": "lookup_script",
+      "kind": "baseline",
+      "name": "Lookup table + game script (score, clock)",
+      "accuracy": 0.6944613322109464,
+      "balanced_accuracy": 0.6834600916064175,
+      "f1_macro": 0.6826870593563119,
+      "precision_pass": 0.7498682268606367,
+      "recall_pass": 0.7378507338830973,
+      "f1_pass": 0.7438109429325804,
+      "roc_auc": 0.7605990473397809,
+      "log_loss": 0.5622412192575142,
+      "brier": 0.1923567131002958,
+      "acc_ci": {
+        "mean": 0.6944613322109464,
+        "lo": 0.6905853815201133,
+        "hi": 0.6980976119872008
+      },
+      "logloss_ci": {
+        "mean": 0.5622412192575142,
+        "lo": 0.5582427262822156,
+        "hi": 0.566389817740397
+      }
+    },
+    {
+      "key": "logreg_situation",
+      "kind": "logreg",
+      "name": "Logistic regression",
+      "accuracy": 0.6774852296996056,
+      "balanced_accuracy": 0.647208386056039,
+      "f1_macro": 0.649922003876896,
+      "precision_pass": 0.7050267281528896,
+      "recall_pass": 0.7968985011150874,
+      "f1_pass": 0.7481527468380625,
+      "roc_auc": 0.7405706658455584,
+      "log_loss": 0.5822693456289355,
+      "brier": 0.19998523705288287,
+      "acc_ci": {
+        "mean": 0.6774852296996056,
+        "lo": 0.6734884790954649,
+        "hi": 0.6811850925393785
+      },
+      "logloss_ci": {
+        "mean": 0.5822693456289355,
+        "lo": 0.5784577978516848,
+        "hi": 0.5863773610375993
+      }
+    },
+    {
+      "key": "gbm_situation",
+      "kind": "gbm",
+      "name": "Gradient boosting",
+      "accuracy": 0.7079923303558902,
+      "balanced_accuracy": 0.7004875803970905,
+      "f1_macro": 0.6983501686422783,
+      "precision_pass": 0.7675680051813472,
+      "recall_pass": 0.7375914112338572,
+      "f1_pass": 0.7522812028882012,
+      "roc_auc": 0.7873253349662259,
+      "log_loss": 0.5330305931369637,
+      "brier": 0.18162597876053765,
+      "acc_ci": {
+        "mean": 0.7079923303558902,
+        "lo": 0.7041471270993286,
+        "hi": 0.7117498291004637
+      },
+      "logloss_ci": {
+        "mean": 0.5330305931369637,
+        "lo": 0.5288287342127875,
+        "hi": 0.537409491982518
+      }
+    },
+    {
+      "key": "logreg_formation",
+      "kind": "logreg",
+      "name": "Logistic regression + formation",
+      "accuracy": 0.7192629659074966,
+      "balanced_accuracy": 0.6910837776707893,
+      "f1_macro": 0.6955470119925453,
+      "precision_pass": 0.7362902669517831,
+      "recall_pass": 0.8304029873969192,
+      "f1_pass": 0.780519907864429,
+      "roc_auc": 0.7825118030926264,
+      "log_loss": 0.5501534596247092,
+      "brier": 0.18597091348966535,
+      "acc_ci": {
+        "mean": 0.7192629659074966,
+        "lo": 0.7146569507696309,
+        "hi": 0.7241465849083141
+      },
+      "logloss_ci": {
+        "mean": 0.5501534596247092,
+        "lo": 0.545262270307562,
+        "hi": 0.555121615256975
+      }
+    },
+    {
+      "key": "gbm_formation",
+      "kind": "gbm",
+      "name": "Gradient boosting + formation",
+      "accuracy": 0.7354752217493647,
+      "balanced_accuracy": 0.7146743931255594,
+      "f1_macro": 0.7182299982664202,
+      "precision_pass": 0.7604264659767952,
+      "recall_pass": 0.8175146517296821,
+      "f1_pass": 0.7879378647571201,
+      "roc_auc": 0.8111431787632306,
+      "log_loss": 0.5134736302067534,
+      "brier": 0.1728691562559783,
+      "acc_ci": {
+        "mean": 0.7354752217493647,
+        "lo": 0.731318729034997,
+        "hi": 0.7396757042110567
+      },
+      "logloss_ci": {
+        "mean": 0.5134736302067534,
+        "lo": 0.5085594214876124,
+        "hi": 0.5183269270625208
+      }
+    }
+  ],
+  "comparisons": {
+    "gbm_vs_majority_accuracy": {
+      "diff": 0.10686059018846747,
+      "lo": 0.10091653263125737,
+      "hi": 0.11276425655528469,
+      "excludes_zero": true
+    },
+    "gbm_vs_rule_accuracy": {
+      "diff": 0.08227719839748086,
+      "lo": 0.07737292678580002,
+      "hi": 0.0870753700372901,
+      "excludes_zero": true
+    },
+    "gbm_vs_lookup_accuracy": {
+      "diff": 0.06029712076571731,
+      "lo": 0.05545047494062842,
+      "hi": 0.06501537703883875,
+      "excludes_zero": true
+    },
+    "gbm_vs_lookup_script_accuracy": {
+      "diff": 0.013530998144943802,
+      "lo": 0.011377824855574818,
+      "hi": 0.015639394315923053,
+      "excludes_zero": true
+    },
+    "gbm_vs_logreg_accuracy": {
+      "diff": 0.030507100656284588,
+      "lo": 0.027358097542621855,
+      "hi": 0.033732456354591975,
+      "excludes_zero": true
+    },
+    "logreg_vs_lookup_script_accuracy": {
+      "diff": -0.016976102511340786,
+      "lo": -0.020046184586343,
+      "hi": -0.013932331329224685,
+      "excludes_zero": true
+    },
+    "formation_gain_accuracy": {
+      "diff": 0.027482891393474568,
+      "lo": 0.02316344536744634,
+      "hi": 0.031770203516735915,
+      "excludes_zero": true
+    },
+    "gbm_vs_lookup_logloss": {
+      "diff": -0.06235843479988283,
+      "lo": -0.06564453055192869,
+      "hi": -0.058939473444994006,
+      "excludes_zero": true
+    },
+    "gbm_vs_lookup_script_logloss": {
+      "diff": -0.029210626120550583,
+      "lo": -0.03112656641720784,
+      "hi": -0.0273028295652162,
+      "excludes_zero": true
+    },
+    "logreg_vs_lookup_script_logloss": {
+      "diff": 0.020028126371421255,
+      "lo": 0.01806126318276114,
+      "hi": 0.022114147054803877,
+      "excludes_zero": true
+    },
+    "gbm_vs_logreg_logloss": {
+      "diff": -0.049238752491971835,
+      "lo": -0.05188953855836766,
+      "hi": -0.046641546685295715,
+      "excludes_zero": true
+    },
+    "formation_gain_logloss": {
+      "diff": -0.019556962930210305,
+      "lo": -0.02211906581771004,
+      "hi": -0.01705486090915489,
+      "excludes_zero": true
+    }
+  },
+  "per_season": [
+    {
+      "season": 2024,
+      "n_plays": 32400,
+      "majority": 0.6027160493827161,
+      "rule": 0.6237654320987654,
+      "lookup": 0.6475,
+      "lookup_script": 0.6966666666666667,
+      "logreg_situation": 0.6799382716049382,
+      "gbm_situation": 0.7105246913580247,
+      "gbm_formation": 0.7336111111111111
+    },
+    {
+      "season": 2025,
+      "n_plays": 31749,
+      "majority": 0.5995149453526095,
+      "rule": 0.6277048096003024,
+      "lookup": 0.647894421871555,
+      "lookup_script": 0.6922107782922297,
+      "logreg_situation": 0.6749818891933604,
+      "gbm_situation": 0.7054080443478534,
+      "gbm_formation": 0.7373775551985889
+    }
+  ],
+  "slices": [
+    {
+      "slice": "1st down, 10 to go",
+      "n_plays": 25702,
+      "pass_rate": 0.4991051280056027,
+      "lookup": 0.519531553964672,
+      "lookup_script": 0.6080849739319897,
+      "gbm": 0.6189012528207921,
+      "gbm_formation": 0.6663683760018676
+    },
+    {
+      "slice": "2nd & short (1-3)",
+      "n_plays": 3595,
+      "pass_rate": 0.3610570236439499,
+      "lookup": 0.63894297635605,
+      "lookup_script": 0.7026425591098748,
+      "gbm": 0.7246175243393602,
+      "gbm_formation": 0.7273991655076495
+    },
+    {
+      "slice": "2nd & long (8+)",
+      "n_plays": 11069,
+      "pass_rate": 0.746228204896558,
+      "lookup": 0.746228204896558,
+      "lookup_script": 0.7490288192248622,
+      "gbm": 0.7609540157195772,
+      "gbm_formation": 0.778570783268588
+    },
+    {
+      "slice": "3rd & short (1-3)",
+      "n_plays": 3974,
+      "pass_rate": 0.49471565173628584,
+      "lookup": 0.7106190236537494,
+      "lookup_script": 0.7005535983895319,
+      "gbm": 0.7171615500754907,
+      "gbm_formation": 0.7340211373930549
+    },
+    {
+      "slice": "3rd & medium (4-7)",
+      "n_plays": 4291,
+      "pass_rate": 0.9142391051037054,
+      "lookup": 0.9142391051037054,
+      "lookup_script": 0.9142391051037054,
+      "gbm": 0.9261244465159636,
+      "gbm_formation": 0.926357492426008
+    },
+    {
+      "slice": "3rd & long (8+)",
+      "n_plays": 5300,
+      "pass_rate": 0.9175471698113208,
+      "lookup": 0.9175471698113208,
+      "lookup_script": 0.9177358490566038,
+      "gbm": 0.9262264150943397,
+      "gbm_formation": 0.9288679245283019
+    },
+    {
+      "slice": "Red zone (inside the 20)",
+      "n_plays": 9804,
+      "pass_rate": 0.533047735618115,
+      "lookup": 0.6746226030191759,
+      "lookup_script": 0.7036923704610363,
+      "gbm": 0.7253161974704202,
+      "gbm_formation": 0.7433700530395757
+    },
+    {
+      "slice": "Backed up (own 20 or less)",
+      "n_plays": 5992,
+      "pass_rate": 0.5914552736982643,
+      "lookup": 0.6486982643524699,
+      "lookup_script": 0.6804072096128171,
+      "gbm": 0.7044392523364486,
+      "gbm_formation": 0.7331441922563418
+    },
+    {
+      "slice": "Last 2 min of a half",
+      "n_plays": 7464,
+      "pass_rate": 0.7662111468381565,
+      "lookup": 0.7333869239013934,
+      "lookup_script": 0.7745176848874598,
+      "gbm": 0.8486066452304395,
+      "gbm_formation": 0.8617363344051447
+    },
+    {
+      "slice": "4th qtr, trailing by 9+",
+      "n_plays": 5478,
+      "pass_rate": 0.7962760131434831,
+      "lookup": 0.7353048557867835,
+      "lookup_script": 0.8041255932822198,
+      "gbm": 0.8141657539247901,
+      "gbm_formation": 0.8366192040890836
+    },
+    {
+      "slice": "4th qtr, leading by 9+",
+      "n_plays": 3328,
+      "pass_rate": 0.34314903846153844,
+      "lookup": 0.4729567307692308,
+      "lookup_script": 0.6932091346153846,
+      "gbm": 0.7629206730769231,
+      "gbm_formation": 0.7776442307692307
+    }
+  ],
+  "slice_baseline": "lookup_script",
+  "importance": [
+    {
+      "feature": "down",
+      "label": "Down",
+      "log_loss_increase": 0.2141327224910948,
+      "sd": 0.0015511656373744607
+    },
+    {
+      "feature": "ydstogo",
+      "label": "Yards to go",
+      "log_loss_increase": 0.12047430017321197,
+      "sd": 0.0017245888136573728
+    },
+    {
+      "feature": "score_differential",
+      "label": "Score difference",
+      "log_loss_increase": 0.07765777424467113,
+      "sd": 0.002314103538929422
+    },
+    {
+      "feature": "half_seconds_remaining",
+      "label": "Seconds left in half",
+      "log_loss_increase": 0.03853582336344992,
+      "sd": 0.0011670591189157692
+    },
+    {
+      "feature": "game_seconds_remaining",
+      "label": "Seconds left in game",
+      "log_loss_increase": 0.03669183907444147,
+      "sd": 0.0010087068976154332
+    },
+    {
+      "feature": "yardline_100",
+      "label": "Yards from end zone",
+      "log_loss_increase": 0.020057956174673118,
+      "sd": 0.0007788731379506954
+    },
+    {
+      "feature": "posteam_timeouts_remaining",
+      "label": "Offense timeouts",
+      "log_loss_increase": 0.0015562494204689249,
+      "sd": 9.860551615437759e-05
+    },
+    {
+      "feature": "goal_to_go",
+      "label": "Goal-to-go",
+      "log_loss_increase": 0.00060474288750334,
+      "sd": 8.736705443817885e-05
+    },
+    {
+      "feature": "qtr",
+      "label": "Quarter",
+      "log_loss_increase": 0.0005325088993563653,
+      "sd": 0.00010493387048296119
+    },
+    {
+      "feature": "defteam_timeouts_remaining",
+      "label": "Defense timeouts",
+      "log_loss_increase": 0.0005020784208051632,
+      "sd": 0.00014928446874515604
+    },
+    {
+      "feature": "is_home",
+      "label": "Offense is home team",
+      "log_loss_increase": 0.00024475108644621545,
+      "sd": 0.0002212671009247209
+    }
+  ],
+  "calibration": {
+    "Gradient boosting": {
+      "pred": [
+        0.20297288714883302,
+        0.3687141307617747,
+        0.44174324854236985,
+        0.4791887383726078,
+        0.5256067066400935,
+        0.6215437831254201,
+        0.7181462595508337,
+        0.8296772643802935,
+        0.9323216278859301,
+        0.9758005818447548
+      ],
+      "obs": [
+        0.19890880748246298,
+        0.35775526110678096,
+        0.4396135265700483,
+        0.4731015125526275,
+        0.5103663289166017,
+        0.6055503585905831,
+        0.7158222915042868,
+        0.8169914263445051,
+        0.9180046765393609,
+        0.9752143413873734
+      ]
+    },
+    "Logistic regression": {
+      "pred": [
+        0.2807660666336424,
+        0.4226472135160416,
+        0.46807923479284524,
+        0.5126110021407677,
+        0.5606444109909687,
+        0.6182798499301919,
+        0.6826492721367325,
+        0.7619845957875139,
+        0.8545243394127436,
+        0.9343355814847865
+      ],
+      "obs": [
+        0.2992985190958691,
+        0.39875292283710057,
+        0.434294621979735,
+        0.4601714731098987,
+        0.5501169134840218,
+        0.607577174929841,
+        0.6832424006235386,
+        0.780514419329696,
+        0.8701480904130943,
+        0.9272018706157443
+      ]
+    }
+  },
+  "sanity": {
+    "label_shuffle_control": {
+      "accuracy": 0.6011317401674228,
+      "balanced_accuracy": 0.5,
+      "f1_macro": 0.3754417735198762,
+      "precision_pass": 0.6011317401674228,
+      "recall_pass": 1.0,
+      "f1_pass": 0.7508835470397524,
+      "roc_auc": 0.5103718341999526,
+      "log_loss": 0.6726638433897388,
+      "brier": 0.23982563594420095
+    }
+  }
+}
