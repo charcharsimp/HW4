@@ -5,7 +5,6 @@ Several of these were written to reproduce bugs in the first version of the code
 """
 import gzip
 import http.server
-import json
 import socketserver
 import sys
 import tempfile
@@ -25,7 +24,7 @@ import data  # noqa: E402
 import evaluate  # noqa: E402
 import models  # noqa: E402
 import predict  # noqa: E402
-from helpers import make_season  # noqa: E402
+from helpers import make_season, write_season  # noqa: E402
 from test_pipeline import make_raw  # noqa: E402
 
 
@@ -94,6 +93,28 @@ class CleaningEdgeCases(unittest.TestCase):
 # ----------------------------------------------------------------------------
 # Splitting
 # ----------------------------------------------------------------------------
+class PathArgumentTests(unittest.TestCase):
+    """Regression: public data functions crashed with AttributeError when given a str instead of a Path."""
+
+    def test_functions_accept_plain_string_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            raw_dir = Path(tmp) / "raw"
+            write_season(make_season(2021, n_games=6, plays_per_game=40), raw_dir, 2021)
+            df, report = data.load_seasons([2021], str(raw_dir))
+            self.assertGreater(len(df), 0)
+            out = str(Path(tmp) / "proc" / "plays.csv.gz")
+            data.save_processed(df, out, report)
+            df2, report2 = data.load_processed(out)
+            self.assertEqual(len(df2), len(df))
+            self.assertEqual(report2["loaded"], report["loaded"])
+            self.assertEqual(len(data.load_season(str(raw_dir / "play_by_play_2021.csv.gz"))),
+                             len(data.load_season(raw_dir / "play_by_play_2021.csv.gz")))
+
+    def test_missing_processed_file_given_as_string_is_a_clean_error(self):
+        with self.assertRaises(data.DataError):
+            data.load_processed("/nonexistent/plays.csv.gz")
+
+
 class SplitTests(unittest.TestCase):
     def setUp(self):
         frames = [make_season(y, n_games=6) for y in (2020, 2021, 2022, 2023)]

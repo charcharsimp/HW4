@@ -80,6 +80,7 @@ def download_season(season: int, raw_dir: Path, retries: int = 3,
     The file is written to a temporary name and only renamed once it has been
     fully verified, so a failed transfer never leaves a half file behind.
     """
+    raw_dir = Path(raw_dir)
     raw_dir.mkdir(parents=True, exist_ok=True)
     dest = raw_dir / f"play_by_play_{season}.csv.gz"
     if dest.exists():
@@ -124,6 +125,7 @@ def download_season(season: int, raw_dir: Path, retries: int = 3,
 # --------------------------------------------------------------------------
 def load_season(path: Path) -> pd.DataFrame:
     """Read one season file and check that the columns we need are present."""
+    path = Path(path)
     try:
         df = pd.read_csv(path, usecols=lambda c: c in USECOLS, low_memory=False)
     except (OSError, EOFError, zlib.error, pd.errors.ParserError, pd.errors.EmptyDataError) as err:
@@ -181,6 +183,7 @@ def clean_pbp(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
 
 def load_seasons(seasons: list[int], raw_dir: Path) -> tuple[pd.DataFrame, dict]:
     """Download (if needed), load and clean several seasons."""
+    raw_dir = Path(raw_dir)
     frames, reports, loaded = [], {}, []
     for season in seasons:
         path = download_season(season, raw_dir)
@@ -208,6 +211,7 @@ def _report_path(path: Path) -> Path:
 
 def save_processed(df: pd.DataFrame, path: Path, report: dict) -> None:
     """Write the cleaned table (gzip, fixed timestamp so the bytes are reproducible) + its filter report."""
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     df[PROCESSED_COLUMNS].to_csv(path, index=False, compression={"method": "gzip", "mtime": 0})
     _report_path(path).write_text(json.dumps(report, indent=2, sort_keys=True))
@@ -215,6 +219,7 @@ def save_processed(df: pd.DataFrame, path: Path, report: dict) -> None:
 
 def load_processed(path: Path) -> tuple[pd.DataFrame, dict]:
     """Load the table written by :func:`save_processed`, validating shape and values."""
+    path = Path(path)
     if not path.exists() or not _report_path(path).exists():
         raise DataError(f"Processed data not found: expected {path} and {_report_path(path).name}. "
                         "Run without --use-processed once to create them.")

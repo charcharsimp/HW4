@@ -139,10 +139,10 @@ def main(argv=None) -> int:
         tag = "formation" if use_form else "situation"
         LOG.info("Tuning logistic regression (%s)", tag)
         best[f"logreg_{tag}"], tuning[f"logreg_{tag}"] = tune(
-            lambda **p: make_logreg(use_form, **p), lr_grid, tr, va, ytr, yva)
+            lambda uf=use_form, **p: make_logreg(uf, **p), lr_grid, tr, va, ytr, yva)
         LOG.info("Tuning gradient boosting (%s)", tag)
         best[f"gbm_{tag}"], tuning[f"gbm_{tag}"] = tune(
-            lambda **p: make_hgb(use_form, seed=SEED, **p), hgb_grid, tr, va, ytr, yva)
+            lambda uf=use_form, **p: make_hgb(uf, seed=SEED, **p), hgb_grid, tr, va, ytr, yva)
 
     # ---- 2. refit on train+validation, evaluate ONCE on test --------------
     lineup = [
@@ -283,6 +283,10 @@ def main(argv=None) -> int:
         "data_hashes": raw_hashes,
         "processed_sha256": sha256(processed) if processed is not None and processed.exists() else None,
         "data_report": data_report,
+        # Sanity checks on the kept data, computed here so the webpage can quote them.
+        "data_checks": {str(season): {"games": int(g["game_id"].nunique()), "plays": int(len(g)),
+                                      "pass_rate": float(g["is_pass"].mean())}
+                        for season, g in df.groupby("season")},
         "splits": {"train": split_info(tr, ytr), "validation": split_info(va, yva), "test": split_info(te, yte)},
         "tuning": {"best": best, "all": tuning},
         "test_metrics": test_rows,

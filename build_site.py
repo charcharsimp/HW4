@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import math
 import re
 import shutil
 import struct
@@ -135,10 +136,10 @@ def details(title, inner):
 
 CSS = """
 :root{color-scheme:light dark;
---bg:#fafaf8;--surface:#fff;--ink:#16181d;--ink2:#4a5058;--line:#e1e4e8;--accent:#1a62c4;--accent-soft:#eaf2fd;
+--on-accent:#fff;--bg:#fafaf8;--surface:#fff;--ink:#16181d;--ink2:#4a5058;--line:#e1e4e8;--accent:#1a62c4;--accent-soft:#eaf2fd;
 --r:10px;--shadow:0 1px 2px rgba(20,24,30,.06)}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1013;--surface:#171a1f;--ink:#eceef1;--ink2:#a6acb5;--line:#2a2f36;
---accent:#74b3ff;--accent-soft:#12233a;--shadow:none}}
+--accent:#74b3ff;--on-accent:#0e1013;--accent-soft:#12233a;--shadow:none}}
 *{box-sizing:border-box}
 html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -223,6 +224,24 @@ details[open]>summary{border-bottom:1px solid var(--line)}
 .dbody .tablewrap{border:0;border-radius:0;margin:6px -16px 8px;background:none;border-radius:0}
 .dbody pre{border:0;padding-left:0;padding-right:0;background:none}
 
+/* the 'show the steps' button-style disclosure */
+details.btn{border:2px solid var(--accent);background:var(--accent-soft)}
+details.btn>summary{color:var(--accent);font-size:1rem;padding:14px 18px}
+details.btn>summary .when-open{display:none}
+details.btn[open]>summary .when-open{display:inline}
+details.btn[open]>summary .when-closed{display:none}
+details.btn[open]>summary{border-bottom-color:var(--accent)}
+details.btn .dbody{background:var(--surface);padding:10px 18px 14px;border-radius:0 0 8px 8px}
+.steps{padding-left:1.4rem}
+.steps>li{margin-bottom:14px;padding-left:4px}
+dl{margin:8px 0 0}
+dt{font-weight:600;margin-top:10px}
+dd{margin:2px 0 0;max-width:68ch;color:var(--ink2)}
+.btnlink{display:inline-block;margin-top:12px;padding:10px 18px;border-radius:999px;background:var(--accent);
+color:var(--on-accent);font-weight:600;font-size:.95rem;text-decoration:none}
+.btnlink:hover{filter:brightness(1.08)}
+h3[id],details[id]{scroll-margin-top:64px}
+
 /* figures */
 figure{margin:14px 0 18px}
 .figbox{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:10px}
@@ -259,6 +278,20 @@ a{color:inherit}
 """
 
 SCRIPT = """
+(function(){
+  function openFor(id){
+    var el=document.getElementById(id); if(!el)return;
+    var d=el.tagName==='DETAILS'?el:el.closest('details');
+    if(d&&!d.open){d.open=true;}
+    el.scrollIntoView();
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href^="#"]'); if(!a||a.getAttribute('href').length<2)return;
+    var el=document.getElementById(a.getAttribute('href').slice(1));
+    if(el&&(el.tagName==='DETAILS'||el.closest('details'))){e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));openFor(el.id);}
+  });
+  if(location.hash.length>1)openFor(decodeURIComponent(location.hash.slice(1)));
+})();
 (function(){
   /* Served from <user>.github.io/<repo>/ ? Then link to github.com/<user>/<repo> automatically. */
   var m=location.hostname.match(/^([^.]+)\\.github\\.io$/i), repo=location.pathname.split('/').filter(Boolean)[0];
@@ -310,9 +343,15 @@ def build(r, repo_url=""):
     sh = r["sanity"]["label_shuffle_control"]
     v = r["versions"]
     seasons_txt = f"{min(sp['test']['seasons'])}&ndash;{max(sp['test']['seasons'])}"
+    n_test = sp["test"]["n_plays"]
+    gbm, maj = tm["gbm_situation"], tm["majority"]
+    n_correct = round(gbm["accuracy"] * n_test)
+    n_tune = {k: len(v) for k, v in r["tuning"]["all"].items()}
+    ll_right, ll_wrong = -math.log(0.97), -math.log(0.03)
     per_season_data = r["data_report"]["per_season"]
     n_kept = sum(d["rows_final"] for d in per_season_data.values())
     dropped_total = sum(d["dropped_missing_values"] for d in per_season_data.values())
+    raw_total = sum(d["rows_raw"] for d in per_season_data.values())
     drop_txt = ("No plays had to be dropped for missing values." if dropped_total == 0
                 else f"{num(dropped_total)} plays were dropped for missing values across all seasons.")
 
@@ -333,8 +372,8 @@ def build(r, repo_url=""):
         a = c[key_acc]
         row = [label, f"{pts(a['diff'])} pts", ci_pts(a)]
         if key_ll:
-            l = c[key_ll]
-            row += [f"{l['diff']:+.3f}", ci_raw(l)]
+            ll = c[key_ll]
+            row += [f"{ll['diff']:+.3f}", ci_raw(ll)]
         else:
             row += ["n/a", "n/a"]
         return row
@@ -398,6 +437,50 @@ def build(r, repo_url=""):
             ["Setup", "Standardized inputs, one-hot down and quarter, three hand-built features; regularization tuned on validation.",
              "Raw inputs; learning rate and tree size tuned on validation; number of trees by early stopping."]])
 
+    checks = r.get("data_checks") or {}
+    own_checks = ""
+    if checks:
+        ys = sorted(checks, key=int)
+        games = {y: checks[y]["games"] for y in ys}
+        expected = {y: (256 if int(y) <= 2020 else 272) for y in ys}
+        off = {y: g for y, g in games.items() if g != expected[y]}
+        if not off:
+            sched = ("Every season has exactly the number of games its schedule implies: 256 a year through 2020, "
+                     "272 from 2021, when the season grew to 17 games.")
+        elif off == {"2022": 271}:
+            sched = ("Every season has exactly the number of games its schedule implies (256 a year through 2020, 272 from "
+                     "2021, when the season grew to 17 games), except 2022 with 271: the league cancelled the Bills&ndash;Bengals "
+                     "game that year and never replayed it.")
+        else:
+            sched = f"Games per season range from {min(games.values())} to {max(games.values())}."
+        rates = [checks[y]["pass_rate"] for y in ys]
+        own_checks = (f"<li><b>I checked it myself.</b> {sched} {drop_txt} The share of passes is steady from season to "
+                      f"season ({pct(min(rates))}&ndash;{pct(max(rates))}), so no season looks broken or mislabeled.</li>")
+
+    calc_steps = f"""
+<ol class="steps">
+<li><b>Start from raw plays.</b> The code downloads one file per season. Together they hold {num(raw_total)} plays. The filters in Section 2 keep {num(n_kept)} run and pass plays on 1st&ndash;3rd down in regulation. Each kept play becomes one row of numbers: the 11 pre-snap inputs and a label.</li>
+<li><b>Label each play.</b> Pass = 1, run = 0 (a scramble counts as a pass).</li>
+<li><b>Split by season.</b> Train: {num(sp['train']['n_plays'])} plays ({min(sp['train']['seasons'])}&ndash;{max(sp['train']['seasons'])}). Validation: {num(sp['validation']['n_plays'])} ({sp['validation']['seasons'][0]}). Test: {num(n_test)} ({seasons_txt}). The test rows are not touched until step 5.</li>
+<li><b>Choose settings on the validation season.</b> Each model has a few settings: {n_tune['logreg_situation']} regularization strengths for logistic regression, {n_tune['gbm_situation']} learning-rate and tree-size combinations for boosting. For each setting the code fits on the training seasons, predicts the validation season, computes log loss, and keeps the setting with the lowest value.</li>
+<li><b>Fit the final models once and predict the test seasons.</b> With the chosen settings, each model is refit on training plus validation ({num(sp['train']['n_plays'] + sp['validation']['n_plays'])} plays). For each of the {num(n_test)} test plays it outputs P(pass), and the play is called &ldquo;pass&rdquo; when P(pass) is 0.5 or higher. The non-AI baselines make their calls from tables or rules built from the same training plays.</li>
+<li><b>Score the calls</b> (all on the test plays):
+<dl>
+<dt>Accuracy</dt><dd>Correct calls divided by all plays. Gradient boosting: {num(n_correct)} / {num(n_test)} = {pct(gbm['accuracy'])}. Always guessing &ldquo;pass&rdquo;: {pct(maj['accuracy'])}.</dd>
+<dt>Balanced accuracy</dt><dd>The average of &ldquo;share of real passes caught&rdquo; and &ldquo;share of real runs caught&rdquo;. Always-pass scores {pct(maj['balanced_accuracy'])} by construction; gradient boosting scores {pct(gbm['balanced_accuracy'])}.</dd>
+<dt>Macro-F1</dt><dd>An F1 score (a balance of precision and recall) computed for passes and for runs separately, then averaged. Gradient boosting: {gbm['f1_macro']:.3f}.</dd>
+<dt>Log loss</dt><dd>For each play, take &minus;ln of the probability the model gave to what actually happened, then average. Example: a play called 97% pass costs {ll_right:.2f} if it was a pass and {ll_wrong:.2f} if it was a run, so confident mistakes cost far more than hedged ones. Gradient boosting: {gbm['log_loss']:.3f}. Always-pass: {maj['log_loss']:.3f}.</dd>
+<dt>Brier score</dt><dd>The average of (probability &minus; outcome)&sup2;, with outcome 1 for a pass and 0 for a run. Lower is better. Gradient boosting: {gbm['brier']:.3f}.</dd>
+<dt>ROC-AUC</dt><dd>The chance that a randomly chosen pass gets a higher P(pass) than a randomly chosen run. 0.5 is a coin flip and 1.0 is perfect. Gradient boosting: {gbm['roc_auc']:.3f}.</dd>
+</dl></li>
+<li><b>Put error bars on the numbers.</b> The test plays come from {num(sp['test']['n_games'])} games. The code draws {num(cfg['n_boot'])} random samples of {num(sp['test']['n_games'])} games (with replacement), recomputes the metric on each, sorts the results, and reports the 2.5th and 97.5th percentiles as the 95% interval. For gradient boosting accuracy that is {pct(gbm['acc_ci']['lo'])}&ndash;{pct(gbm['acc_ci']['hi'])}. To compare two methods, both are scored on the same resampled games and the difference is taken each time. If the interval for the difference excludes zero, the gap is unlikely to be an accident of which games were sampled.</li>
+<li><b>How the baselines work.</b> Always-pass needs no calculation. The rule of thumb is a few fixed if/then rules. The lookup table gives each situation (down, distance band, field zone) the pass rate (passes + 20 &times; overall pass rate) / (plays + 20), so rarely seen situations lean toward the overall rate. The game-script version also splits by score margin and clock.</li>
+<li><b>Run the sanity checks.</b> <i>Label shuffle:</i> shuffle the training-plus-validation labels, fit the same model, score it on the real test plays. It should be at chance, and it is ({pct(sh['accuracy'])} accuracy, ROC-AUC {sh['roc_auc']:.2f}). <i>Permutation importance:</i> on 20,000 random test plays, shuffle one input at a time (5 times each) and record how much log loss rises. A big rise means the model leans on that input.</li>
+<li><b>Slice for failures.</b> Accuracy is recomputed inside subsets of plays, such as 1st and 10, using the same predictions.</li>
+<li><b>Save everything in one file.</b> Every number goes to <code>results/results.json</code>. This page is generated from that file, and the build stops if a sentence no longer matches the numbers. To redo all of it: <code>python run_experiment.py --use-processed</code>.</li>
+</ol>
+"""
+
     repo_line = (f'<a href="{html.escape(repo_url)}">GitHub repository</a>' if repo_url
                  else '<span id="repo-link">the project repository (linked in the Canvas submission)</span>')
     demo_path = ROOT / "results" / "predict_demo.txt"
@@ -428,6 +511,7 @@ def build(r, repo_url=""):
 <li class="stat"><b>{pct(tm['gbm_formation']['accuracy'])}</b><span class="t">Boosting + formation</span><span class="s">Once shotgun / no-huddle is visible</span></li>
 </ul>
 <p class="cap">Accuracy on the {seasons_txt} test plays, which were used once, after every choice was made.</p>
+<a class="btnlink" href="#calc-steps">See how these numbers were calculated &darr;</a>
 </div></header>
 <nav class="toc" aria-label="Sections"><ul>{nav_html}</ul></nav>
 """
@@ -438,6 +522,14 @@ def build(r, repo_url=""):
 <p><b>Task.</b> Given the down, distance, field position, score, clock and timeouts, predict whether the next play is a run or a pass. Defensive coordinators shape personnel and coverage around this guess, and analysts use it to judge how surprising a call was.</p>
 <p><b>Why ML.</b> This is supervised classification on tabular data: hundreds of thousands of past plays, each labeled by what the offense actually did, and no formula for the answer. The effects interact (needing 10 yards means something different when trailing late than when tied early), which is where learned models can help.</p>
 <p><b>Can it be done without AI?</b> Partly. Coaches have long used rules of thumb and scouting tables. ML could improve on them by learning the cut-offs and interactions from data instead of hand-set thresholds, and by giving probabilities instead of a yes/no. So the real question is not &ldquo;does ML beat guessing?&rdquo; but &ldquo;does it beat a smart human-style table, and by how much?&rdquo; Section 4 describes four non-AI baselines.</p>
+
+<h3>Why this was an interesting thing to analyze</h3>
+<ul>
+<li><b>It is a real decision made under uncertainty.</b> Before every snap a defense bets on run or pass. The task is concrete enough to explain without football knowledge, and every play has an objective answer.</li>
+<li><b>ML has to beat real expertise, not a coin flip.</b> Football people already have strong instincts and tables. That makes the question honest: the modest edge I found is more informative than an impressive-looking number against a weak baseline.</li>
+<li><b>The ceiling is built in.</b> Offenses try not to be predictable, so no model can approach 100%. The interesting part is <i>where</i> the model helps and where the game's own unpredictability wins (Section 7).</li>
+<li><b>The data fits a fair test.</b> Ten seasons of public, chronological plays let me train on the past and predict the future, which is how a real forecasting tool would be used, and anyone can rerun the whole study.</li>
+</ul>
 </section>
 
 <section id="data">
@@ -446,6 +538,17 @@ def build(r, repo_url=""):
 <p><b>Labels.</b> Free and objective: a play is a <b>pass</b> if its type is pass or the quarterback scrambled (the call was a pass), otherwise a <b>run</b>.</p>
 <p><b>What I kept.</b> {num(n_kept)} regular-season run and pass plays on 1st&ndash;3rd down in regulation. I dropped punts, kicks, kneel-downs, spikes, plays erased by a penalty, overtime (the clocks restart) and 4th downs (teams only run or pass then when they choose to go for it, a self-selected situation).</p>
 {details("Rows removed by each filter, per season", data_table + f'<p class="note">{drop_txt} The cleaned table is committed to the repository as the evaluation data.</p>')}
+
+<h3>Why I trust this data source</h3>
+<ul>
+<li><b>It comes from the league's own records.</b> nflfastR collects play-by-play from the NFL's official game data (nfl.com). It is not assembled from third-party or hand-entered records.</li>
+<li><b>It is open and inspectable.</b> The code and data are public under the MIT license, with a public bug tracker and change log, so errors get reported and fixed in the open. The package is also published on CRAN, R's main package repository.</li>
+<li><b>It has an established, named maintainer team.</b> The nflverse project is run by identifiable analysts (Sebastian Carl and Ben Baldwin among them), builds on the earlier nflscrapR project, and refreshes the data nightly during the season. It also publishes an official citation, so it can be cited like academic software.</li>
+<li><b>I use only plain facts from it.</b> Down, distance, yard line, clock, score and timeouts are recorded mechanically for every play. I avoided the project's own model outputs (expected points, win probability), whose errors could leak into mine.</li>
+{own_checks}
+<li><b>Where it can still be wrong.</b> Details coded by people, such as the play type, can occasionally be wrong or corrected later. To make my results repeatable anyway, I store a fingerprint (SHA-256) of every raw file used and commit the cleaned table.</li>
+</ul>
+<p class="note">Sources: <a href="https://github.com/nflverse/nflfastR">nflfastR on GitHub</a> (license, data and change log), <a href="https://cran.r-project.org/web/packages/nflfastR/index.html">nflfastR on CRAN</a> (&ldquo;play-by-play data from nfl.com&rdquo;, maintainers, citation).</p>
 
 <h3>What the AI solution takes in and produces</h3>
 <ul>
@@ -489,6 +592,11 @@ def build(r, repo_url=""):
 <li><b>ROC-AUC and a calibration curve</b> check how well plays are ranked, and whether &ldquo;70% pass&rdquo; really means about 70%.</li>
 <li><b>95% confidence intervals</b> come from resampling whole <i>games</i>, because plays within a game are not independent. Method-to-method comparisons are paired on the same plays.</li>
 </ul>
+
+<h3 id="calculation">How the results were calculated</h3>
+<p><b>The short version.</b> Fit each model on past seasons. Have it call every play in seasons it never saw. Count how often it was right and how good its probabilities were. Repeat on random re-samples of games to get error bars. Compare with the non-AI baselines on exactly the same plays. The steps below use the actual numbers from this run.</p>
+<details class="btn" id="calc-steps"><summary><span class="when-closed">Show the step-by-step calculation</span><span class="when-open">Hide the step-by-step calculation</span></summary>
+<div class="dbody">{calc_steps}</div></details>
 </section>
 
 <section id="results">

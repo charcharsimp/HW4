@@ -39,7 +39,7 @@ def model_comparison(rows: list[dict], path: Path):
     color = {"baseline": GRAY, "logreg": ORANGE, "gbm": BLUE}
     rows = sorted(rows, key=lambda r: r["acc"]["mean"])  # best ends up on top
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
-    for ax, key, title, note in (
+    for ax, key, title, _note in (
         (axes[0], "acc", "Accuracy (higher is better)", ""),
         (axes[1], "logloss", "Log loss (lower is better)", ""),
     ):

@@ -128,6 +128,15 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(r2["comparisons"], self.results["comparisons"])
             self.assertEqual(r2["importance"], self.results["importance"])
 
+    def test_results_record_per_season_data_checks(self):
+        """The website's 'why trust the data' section is computed from these, not typed in."""
+        checks = self.results["data_checks"]
+        self.assertEqual(sorted(checks), ["2021", "2022", "2023", "2024"])
+        for season, c in checks.items():
+            self.assertGreater(c["games"], 0)
+            self.assertTrue(0 < c["pass_rate"] < 1)
+            self.assertEqual(c["plays"], self.results["data_report"]["per_season"][season]["rows_final"])
+
     def test_offline_rerun_keeps_the_raw_file_fingerprints(self):
         """Regression: an offline rerun used to overwrite data_hashes with {} (no raw files present)."""
         hashes = self.results["data_hashes"]
@@ -280,6 +289,25 @@ class RepositoryHygiene(unittest.TestCase):
         self.assertNotIn("data/processed/", gitignore)
         self.assertTrue((ROOT / "data" / "processed" / "plays_cleaned.csv.gz").exists())
         self.assertTrue((ROOT / "results" / "results.json").exists())
+
+    def test_page_explains_calculation_data_reliability_and_why_interesting(self):
+        """Requested for the site: a drop-down with the calculation steps, why the data is reliable, why interesting."""
+        page = (ROOT / "docs" / "index.html").read_text()
+        low = page.lower()
+        for needle in ("how the results were calculated", "why i trust this data source",
+                       "why this was an interesting thing to analyze", 'id="calc-steps"',
+                       "show the step-by-step calculation", 'href="#calc-steps"'):
+            self.assertIn(needle, low, needle)
+        # the steps sit inside a closed <details> (a drop-down) and use this run's real numbers
+        block = page[page.index('<details class="btn" id="calc-steps"'):]
+        block = block[:block.index("</details>")]
+        self.assertNotIn(" open", block.split(">", 1)[0])
+        res = json.loads((ROOT / "results" / "results.json").read_text())
+        gbm = next(t for t in res["test_metrics"] if t["key"] == "gbm_situation")
+        n = res["splits"]["test"]["n_plays"]
+        self.assertIn(f"{round(gbm['accuracy'] * n):,} / {n:,}", block)
+        self.assertIn(f"{res['config']['n_boot']:,}", block)
+        self.assertEqual(block.count("<li><b>"), 11)  # eleven numbered steps
 
     def test_pages_folder_is_served_as_is_without_jekyll(self):
         """Regression: GitHub's Jekyll step can fail the Pages deployment; .nojekyll skips it."""
