@@ -322,7 +322,7 @@ a{color:inherit}
 <li><b>Data:</b> a file missing a required column raises a clear <code>DataError</code>. Rows with missing inputs are dropped and counted. The pipeline refuses to run if a split is empty, has one class, is out of time order, or shares a game with another split.</li>
 <li><b>Models:</b> lookup tables fall back to the overall pass rate for unseen situations; probabilities are clipped so log loss is never infinite; the one-hot encoder ignores unseen categories.</li>
 <li><b>Single predictions (<code>predict.py</code>):</b> impossible input (fifth down, negative time, a clock that contradicts the quarter, more yards to go than yards to the end zone, text, NaN) gets a clear message and exit code 2.</li>
-<li><b>Tests:</b> 94 automated tests (<code>python -m unittest discover -s tests</code>) cover cleaning, labels, corrupt and truncated downloads, split leakage, input validation, metrics, an end-to-end run on synthetic data with a planted signal, and repository checks (no secrets, README paths exist). They need no internet.</li>
+<li><b>Tests:</b> 95 automated tests (<code>python -m unittest discover -s tests</code>) cover cleaning, labels, corrupt and truncated downloads, split leakage, input validation, metrics, an end-to-end run on synthetic data with a planted signal, and repository checks (no secrets, README paths exist). They need no internet.</li>
 </ul>
 <details><summary>Example output of predict.py</summary><div class="dbody"><pre><code>$ python predict.py --down 3 --ydstogo 7 --yardline-100 45 --qtr 4 --game-seconds 420 --half-seconds 420 --score-diff -4 --off-timeouts 2 --def-timeouts 3
 P(pass) = 97.3%   -&gt;   predicted play: PASS

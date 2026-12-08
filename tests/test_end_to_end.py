@@ -275,6 +275,15 @@ class RepositoryHygiene(unittest.TestCase):
                     self.assertIsNone(re.search(pat, txt), f"{p.relative_to(ROOT)} matches {pat}")
         self.assertFalse((ROOT / ".env").exists())
 
+    def test_start_here_guide_points_at_real_files(self):
+        guide = (ROOT / "START_HERE_for_teaching_team.md").read_text()
+        paths = set(re.findall(r"`([\w./-]+(?:/|\.(?:py|json|csv|png|md|html|gz|pdf|txt)))`", guide))
+        self.assertGreater(len(paths), 10)
+        for token in paths:
+            self.assertTrue((ROOT / token).exists(), token)
+        for needed in ("run_experiment.py", "data/processed/plays_cleaned.csv.gz", "tests/", "requirements.txt"):
+            self.assertIn(needed, guide)
+
     def test_every_path_named_in_the_readme_exists(self):
         readme = (ROOT / "README.md").read_text()
         skip = ("data/raw", "results_quick", "<")
