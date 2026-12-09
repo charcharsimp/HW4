@@ -240,6 +240,19 @@ dd{margin:2px 0 0;max-width:68ch;color:var(--ink2)}
 .btnlink{display:inline-block;margin-top:12px;padding:10px 18px;border-radius:999px;background:var(--accent);
 color:var(--on-accent);font-weight:600;font-size:.95rem;text-decoration:none}
 .btnlink:hover{filter:brightness(1.08)}
+.btnlink.alt{background:transparent;color:var(--accent);border:2px solid var(--accent);padding:8px 16px;margin-left:8px}
+table.filemap th[scope=row]{width:26%;white-space:normal}
+table.filemap td{overflow-wrap:anywhere;text-align:left;white-space:normal}
+table.filemap th{text-align:left}
+.filemap-intro{margin-bottom:0}
+@media(max-width:640px){
+table.filemap,table.filemap tbody,table.filemap tr,table.filemap th,table.filemap td{display:block;width:100%}
+table.filemap thead{display:none}
+table.filemap tr{padding:8px 0;border-bottom:1px solid var(--line)}
+table.filemap th[scope=row],table.filemap td{border:0;padding:2px 0}
+table.filemap th[scope=row]{width:100%}
+}
+a.gh code{font-size:.85em}
 h3[id],details[id]{scroll-margin-top:64px}
 
 /* figures */
@@ -299,6 +312,8 @@ SCRIPT = """
     var url='https://github.com/'+m[1]+'/'+repo, s=document.getElementById('repo-link'), c=document.getElementById('code-link');
     if(s){var a=document.createElement('a');a.href=url;a.textContent='GitHub repository';s.replaceWith(a);}
     if(c){c.querySelector('a').href=url;c.hidden=false;}
+    var b=document.getElementById('repo-btn'); if(b){b.href=url;b.hidden=false;}
+    [].forEach.call(document.querySelectorAll('a.gh[data-path]'),function(g){g.href=url+'/'+g.dataset.kind+'/main/'+g.dataset.path;});
   }
 })();
 (function(){
@@ -481,15 +496,23 @@ def build(r, repo_url=""):
 </ol>
 """
 
-    repo_line = (f'<a href="{html.escape(repo_url)}">GitHub repository</a>' if repo_url
-                 else '<span id="repo-link">the project repository (linked in the Canvas submission)</span>')
+    tests_n = count_tests()
+    repo_base = html.escape(repo_url.rstrip("/"))
+
+    def gh(path, kind):
+        """A link to a file or folder in the repo. Without a known URL the page's script fills in the href."""
+        href = f' href="{repo_base}/{kind}/main/{path}"' if repo_url else ""
+        return f'<a class="gh" data-path="{path}" data-kind="{kind}"{href}><code>{path}</code></a>'
+
+    repo_button = (f'<a class="btnlink" href="{repo_base}">Open the GitHub repository &rarr;</a>' if repo_url else
+                   '<a class="btnlink gh-root" id="repo-btn" hidden href="#reproduce">Open the GitHub repository &rarr;</a>')
     demo_path = ROOT / "results" / "predict_demo.txt"
     demo = html.escape(demo_path.read_text()) if demo_path.exists() else ""
     importance_note = ", ".join(x["label"].lower() for x in r["importance"][:3])
 
     nav = [("problem", "Problem"), ("data", "Data"), ("models", "Models"), ("baselines", "Baselines"),
            ("evaluation", "Evaluation"), ("results", "Results"), ("failures", "Failures"), ("errors", "Errors"),
-           ("limits", "Limits"), ("conclusions", "Conclusions"), ("reproduce", "Reproduce")]
+           ("limits", "Limits"), ("conclusions", "Conclusions"), ("reproduce", "Code &amp; data")]
     nav_html = "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in nav)
 
     code_link = (f'<p class="links"><a href="{html.escape(repo_url)}">Code, tests and README on GitHub &rarr;</a></p>'
@@ -512,6 +535,7 @@ def build(r, repo_url=""):
 </ul>
 <p class="cap">Accuracy on the {seasons_txt} test plays, which were used once, after every choice was made.</p>
 <a class="btnlink" href="#calc-steps">See how these numbers were calculated &darr;</a>
+<a class="btnlink alt" href="#reproduce">Code, data and tests &darr;</a>
 </div></header>
 <nav class="toc" aria-label="Sections"><ul>{nav_html}</ul></nav>
 """
@@ -679,11 +703,24 @@ def build(r, repo_url=""):
 </section>
 
 <section id="reproduce">
-<h2><span class="num">11</span>Reproducing this</h2>
-<p>Code, tests and a README with exact commands are in {repo_line}. The cleaned evaluation data is included, so no download is needed.</p>
+<h2><span class="num">11</span>Code, data and how to reproduce</h2>
+<p>Everything behind this page is public: the source code, the evaluation data, the test cases and step-by-step instructions.</p>
+<p style="margin-top:0">{repo_button}</p>
+<table class="filemap">
+<thead><tr><th scope="col">What</th><th scope="col">Where in the repository</th></tr></thead>
+<tbody>
+<tr><th scope="row">Instructions to reproduce</th><td>{gh("README.md", "blob")} (start here; also a one-page map in {gh("START_HERE_for_teaching_team.md", "blob")})</td></tr>
+<tr><th scope="row">Source code</th><td>{gh("run_experiment.py", "blob")} (main program) and {gh("src/", "tree")} (data, models, metrics, figures); {gh("build_site.py", "blob")} builds this page</td></tr>
+<tr><th scope="row">Evaluation data</th><td>{gh("data/processed/plays_cleaned.csv.gz", "blob")}: every cleaned play used, including the held-out 2024&ndash;2025 test seasons</td></tr>
+<tr><th scope="row">Test cases</th><td>{gh("tests/", "tree")}: {tests_n} automated tests, no internet needed</td></tr>
+<tr><th scope="row">Results behind every number</th><td>{gh("results/", "tree")}: <code>results.json</code>, <code>test_metrics.csv</code>, <code>slices.csv</code> and the figures</td></tr>
+<tr><th scope="row">Raw data source</th><td><a href="https://github.com/nflverse/nflverse-data/releases/tag/pbp">nflverse play-by-play files</a>, downloaded automatically if you choose the from-scratch option</td></tr>
+</tbody></table>
+<h3>Reproduce in four commands</h3>
 <pre><code>pip install -r requirements.txt
 python run_experiment.py --use-processed   # offline, about 1 minute
-python build_site.py                       # rebuilds this page</code></pre>
+python build_site.py                       # rebuilds this page
+python -m unittest discover -s tests       # runs the test cases</code></pre>
 <p class="note">Everything is seeded. Tested with Python {html.escape(v['python'])}, scikit-learn {html.escape(v['scikit_learn'])}, pandas {html.escape(v['pandas'])}, numpy {html.escape(v['numpy'])}. No API keys are used.</p>
 </section>
 """

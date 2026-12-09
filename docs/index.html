@@ -109,6 +109,19 @@ dd{margin:2px 0 0;max-width:68ch;color:var(--ink2)}
 .btnlink{display:inline-block;margin-top:12px;padding:10px 18px;border-radius:999px;background:var(--accent);
 color:var(--on-accent);font-weight:600;font-size:.95rem;text-decoration:none}
 .btnlink:hover{filter:brightness(1.08)}
+.btnlink.alt{background:transparent;color:var(--accent);border:2px solid var(--accent);padding:8px 16px;margin-left:8px}
+table.filemap th[scope=row]{width:26%;white-space:normal}
+table.filemap td{overflow-wrap:anywhere;text-align:left;white-space:normal}
+table.filemap th{text-align:left}
+.filemap-intro{margin-bottom:0}
+@media(max-width:640px){
+table.filemap,table.filemap tbody,table.filemap tr,table.filemap th,table.filemap td{display:block;width:100%}
+table.filemap thead{display:none}
+table.filemap tr{padding:8px 0;border-bottom:1px solid var(--line)}
+table.filemap th[scope=row],table.filemap td{border:0;padding:2px 0}
+table.filemap th[scope=row]{width:100%}
+}
+a.gh code{font-size:.85em}
 h3[id],details[id]{scroll-margin-top:64px}
 
 /* figures */
@@ -163,8 +176,9 @@ a{color:inherit}
 </ul>
 <p class="cap">Accuracy on the 2024&ndash;2025 test plays, which were used once, after every choice was made.</p>
 <a class="btnlink" href="#calc-steps">See how these numbers were calculated &darr;</a>
+<a class="btnlink alt" href="#reproduce">Code, data and tests &darr;</a>
 </div></header>
-<nav class="toc" aria-label="Sections"><ul><li><a href="#problem">Problem</a></li><li><a href="#data">Data</a></li><li><a href="#models">Models</a></li><li><a href="#baselines">Baselines</a></li><li><a href="#evaluation">Evaluation</a></li><li><a href="#results">Results</a></li><li><a href="#failures">Failures</a></li><li><a href="#errors">Errors</a></li><li><a href="#limits">Limits</a></li><li><a href="#conclusions">Conclusions</a></li><li><a href="#reproduce">Reproduce</a></li></ul></nav>
+<nav class="toc" aria-label="Sections"><ul><li><a href="#problem">Problem</a></li><li><a href="#data">Data</a></li><li><a href="#models">Models</a></li><li><a href="#baselines">Baselines</a></li><li><a href="#evaluation">Evaluation</a></li><li><a href="#results">Results</a></li><li><a href="#failures">Failures</a></li><li><a href="#errors">Errors</a></li><li><a href="#limits">Limits</a></li><li><a href="#conclusions">Conclusions</a></li><li><a href="#reproduce">Code &amp; data</a></li></ul></nav>
 <main class="wrap">
 <section id="problem">
 <h2><span class="num">1</span>The problem and why it is an AI/ML problem</h2>
@@ -322,7 +336,7 @@ a{color:inherit}
 <li><b>Data:</b> a file missing a required column raises a clear <code>DataError</code>. Rows with missing inputs are dropped and counted. The pipeline refuses to run if a split is empty, has one class, is out of time order, or shares a game with another split.</li>
 <li><b>Models:</b> lookup tables fall back to the overall pass rate for unseen situations; probabilities are clipped so log loss is never infinite; the one-hot encoder ignores unseen categories.</li>
 <li><b>Single predictions (<code>predict.py</code>):</b> impossible input (fifth down, negative time, a clock that contradicts the quarter, more yards to go than yards to the end zone, text, NaN) gets a clear message and exit code 2.</li>
-<li><b>Tests:</b> 95 automated tests (<code>python -m unittest discover -s tests</code>) cover cleaning, labels, corrupt and truncated downloads, split leakage, input validation, metrics, an end-to-end run on synthetic data with a planted signal, and repository checks (no secrets, README paths exist). They need no internet.</li>
+<li><b>Tests:</b> 96 automated tests (<code>python -m unittest discover -s tests</code>) cover cleaning, labels, corrupt and truncated downloads, split leakage, input validation, metrics, an end-to-end run on synthetic data with a planted signal, and repository checks (no secrets, README paths exist). They need no internet.</li>
 </ul>
 <details><summary>Example output of predict.py</summary><div class="dbody"><pre><code>$ python predict.py --down 3 --ydstogo 7 --yardline-100 45 --qtr 4 --game-seconds 420 --half-seconds 420 --score-diff -4 --off-timeouts 2 --def-timeouts 3
 P(pass) = 97.3%   -&gt;   predicted play: PASS
@@ -363,11 +377,24 @@ Invalid input: In quarter 1, game_seconds_remaining must be between 2700 and 360
 </section>
 
 <section id="reproduce">
-<h2><span class="num">11</span>Reproducing this</h2>
-<p>Code, tests and a README with exact commands are in <span id="repo-link">the project repository (linked in the Canvas submission)</span>. The cleaned evaluation data is included, so no download is needed.</p>
+<h2><span class="num">11</span>Code, data and how to reproduce</h2>
+<p>Everything behind this page is public: the source code, the evaluation data, the test cases and step-by-step instructions.</p>
+<p style="margin-top:0"><a class="btnlink gh-root" id="repo-btn" hidden href="#reproduce">Open the GitHub repository &rarr;</a></p>
+<table class="filemap">
+<thead><tr><th scope="col">What</th><th scope="col">Where in the repository</th></tr></thead>
+<tbody>
+<tr><th scope="row">Instructions to reproduce</th><td><a class="gh" data-path="README.md" data-kind="blob"><code>README.md</code></a> (start here; also a one-page map in <a class="gh" data-path="START_HERE_for_teaching_team.md" data-kind="blob"><code>START_HERE_for_teaching_team.md</code></a>)</td></tr>
+<tr><th scope="row">Source code</th><td><a class="gh" data-path="run_experiment.py" data-kind="blob"><code>run_experiment.py</code></a> (main program) and <a class="gh" data-path="src/" data-kind="tree"><code>src/</code></a> (data, models, metrics, figures); <a class="gh" data-path="build_site.py" data-kind="blob"><code>build_site.py</code></a> builds this page</td></tr>
+<tr><th scope="row">Evaluation data</th><td><a class="gh" data-path="data/processed/plays_cleaned.csv.gz" data-kind="blob"><code>data/processed/plays_cleaned.csv.gz</code></a>: every cleaned play used, including the held-out 2024&ndash;2025 test seasons</td></tr>
+<tr><th scope="row">Test cases</th><td><a class="gh" data-path="tests/" data-kind="tree"><code>tests/</code></a>: 96 automated tests, no internet needed</td></tr>
+<tr><th scope="row">Results behind every number</th><td><a class="gh" data-path="results/" data-kind="tree"><code>results/</code></a>: <code>results.json</code>, <code>test_metrics.csv</code>, <code>slices.csv</code> and the figures</td></tr>
+<tr><th scope="row">Raw data source</th><td><a href="https://github.com/nflverse/nflverse-data/releases/tag/pbp">nflverse play-by-play files</a>, downloaded automatically if you choose the from-scratch option</td></tr>
+</tbody></table>
+<h3>Reproduce in four commands</h3>
 <pre><code>pip install -r requirements.txt
 python run_experiment.py --use-processed   # offline, about 1 minute
-python build_site.py                       # rebuilds this page</code></pre>
+python build_site.py                       # rebuilds this page
+python -m unittest discover -s tests       # runs the test cases</code></pre>
 <p class="note">Everything is seeded. Tested with Python 3.13.18, scikit-learn 1.9.1, pandas 3.0.5, numpy 2.5.3. No API keys are used.</p>
 </section>
 </main>
@@ -395,6 +422,8 @@ python build_site.py                       # rebuilds this page</code></pre>
     var url='https://github.com/'+m[1]+'/'+repo, s=document.getElementById('repo-link'), c=document.getElementById('code-link');
     if(s){var a=document.createElement('a');a.href=url;a.textContent='GitHub repository';s.replaceWith(a);}
     if(c){c.querySelector('a').href=url;c.hidden=false;}
+    var b=document.getElementById('repo-btn'); if(b){b.href=url;b.hidden=false;}
+    [].forEach.call(document.querySelectorAll('a.gh[data-path]'),function(g){g.href=url+'/'+g.dataset.kind+'/main/'+g.dataset.path;});
   }
 })();
 (function(){

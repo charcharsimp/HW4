@@ -215,7 +215,7 @@ class HomeworkRequirements(unittest.TestCase):
             "error handling": "how the code handles errors and unexpected inputs",
             "limitations": "limitations",
             "conclusions": "conclusions",
-            "reproduce": "reproducing this",
+            "reproduce": "code, data and how to reproduce",
         }
         for item, needle in required.items():
             self.assertIn(needle, h, item)
@@ -275,6 +275,18 @@ class RepositoryHygiene(unittest.TestCase):
                     self.assertIsNone(re.search(pat, txt), f"{p.relative_to(ROOT)} matches {pat}")
         self.assertFalse((ROOT / ".env").exists())
 
+    def test_page_has_a_code_data_and_tests_section_with_real_paths(self):
+        page = (ROOT / "docs" / "index.html").read_text()
+        self.assertIn('id="reproduce"', page)
+        self.assertIn("Code, data and how to reproduce", page)
+        self.assertIn('href="#reproduce"', page)  # linked from the top of the page and the menu
+        paths = re.findall(r'data-path="([^"]+)"', page)
+        self.assertGreaterEqual(len(paths), 7)
+        for path in paths:
+            self.assertTrue((ROOT / path).exists(), path)
+        for needed in ("data/processed/plays_cleaned.csv.gz", "tests/", "src/", "run_experiment.py", "README.md"):
+            self.assertIn(needed, paths)
+
     def test_start_here_guide_points_at_real_files(self):
         guide = (ROOT / "START_HERE_for_teaching_team.md").read_text()
         paths = set(re.findall(r"`([\w./-]+(?:/|\.(?:py|json|csv|png|md|html|gz|pdf|txt)))`", guide))
@@ -327,7 +339,8 @@ class RepositoryHygiene(unittest.TestCase):
     def test_page_finds_its_own_github_link_when_served_from_github_pages(self):
         page = (ROOT / "docs" / "index.html").read_text()
         self.assertIn("github\\.io", page)
-        self.assertIn('id="repo-link"', page)
+        self.assertIn('id="repo-btn"', page)
+        self.assertIn("a.gh[data-path]", page)
         self.assertIn('id="code-link"', page)
 
     def test_site_builder_writes_the_nojekyll_marker(self):

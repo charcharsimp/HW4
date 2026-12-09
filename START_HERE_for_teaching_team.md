@@ -11,7 +11,7 @@ Project: predicting run vs. pass in the NFL (HW 4). Everything needed is in this
 | **Source code: builds the webpage from the results** | `build_site.py` |
 | **Source code: predict one situation** | `predict.py` |
 | **Evaluation data** (cleaned plays, incl. the held-out 2024-2025 test seasons) | `data/processed/plays_cleaned.csv.gz`, with `data/processed/plays_cleaned.report.json` |
-| **Test cases** | `tests/` (run `python -m unittest discover -s tests -v`; 95 tests, no internet needed) |
+| **Test cases** | `tests/` (run `python -m unittest discover -s tests -v`; 96 tests, no internet needed) |
 | **Results behind every number and figure on the page** | `results/results.json`, `results/test_metrics.csv`, `results/slices.csv`, `results/figures/` |
 | **Where the raw data comes from** | nflverse / nflfastR, <https://github.com/nflverse/nflfastR> (downloaded automatically by Option B in the README) |
 | **Libraries needed** | `requirements.txt` |
